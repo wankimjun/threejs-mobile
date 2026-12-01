@@ -186,6 +186,21 @@
     <div class="tlist" id="tlist"></div>
   </section>
 
+  <section class="card" id="enneagramPanel">
+    <div class="panel-title">🔯 Sinh dãy Enneagram</div>
+    <div class="hint">Sinh 1 dãy 6 chữ số từ số hạt giống theo thuật toán Enneagram (chu trình 1/7 + tam giác 9-3-6). Mỗi giá trị quỹ đạo {1..9} là một chữ số (không có 0).</div>
+    <div class="btnrow" style="justify-content:flex-start;margin-top:0">
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem">Số hạt giống
+        <input type="number" id="ennSeed" value="1" style="width:96px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+      </label>
+      <button type="button" class="btn-blue btn-small" id="btnEnnGen">Sinh dãy</button>
+      <button type="button" class="btn-outline btn-small" id="btnEnnApply" disabled>Đưa vào ô chọn</button>
+      <button type="button" class="btn-gold btn-small" id="btnEnnAdd" disabled>Thêm thẳng vào vé</button>
+    </div>
+    <div class="msg" id="ennMsg"></div>
+    <div class="tlist" id="ennOut" style="max-height:none;margin-top:6px"></div>
+  </section>
+
   <section class="card">
     <div class="panel-title">🔢 Chu trình 18 lượt quay</div>
     <div class="steps" id="steps"></div>
@@ -359,6 +374,7 @@
   let prizeResults = [];            // prizeResults[pi] = mảng các chuỗi số trúng giải pi
   let draws = loadDraws();          // [{ id, time, nums:[18 chuỗi 6 số] }]
   let lastSug = [];
+  let lastEnneagram = null;  // chuỗi 6 ký tự
 
   function rot(x, y, a) { const c = Math.cos(a), s = Math.sin(a); return [x * c - y * s, x * s + y * c]; }
   function ease(k) { return k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; }
@@ -515,6 +531,54 @@
   function setWheelsLocked(v) { wheels.forEach(w => w.setLocked(v)); }
   function randomTicket() { return pad3to6(sessionRNG ? sessionRNG.randInt(1000000) : Math.floor(Math.random() * 1e6)); }
   function pad3to6(n) { return String(n).padStart(6, '0'); }
+
+  // ---------- Enneagram (sinh dãy) ----------
+  const FLOW_MAP = { 1: 4, 4: 2, 2: 8, 8: 5, 5: 7, 7: 1, 9: 3, 3: 6, 6: 9 };
+
+  function normalizeEnne(n) {
+    n = Math.abs(Math.trunc(Number(n) || 0));
+    if (n === 0) return 9;
+    const r = n % 9;
+    return r === 0 ? 9 : r;
+  }
+
+  function generateOrbit(seed, length) {
+    let cur = normalizeEnne(seed);
+    const orbit = [cur];
+    for (let i = 1; i < length; i++) { cur = FLOW_MAP[cur]; orbit.push(cur); }
+    return orbit;
+  }
+
+  function ennFlash(msg, ok) {
+    const m = $('ennMsg');
+    m.className = 'msg ' + (ok ? 'ok' : 'err');
+    m.textContent = msg;
+  }
+
+  $('btnEnnGen').addEventListener('click', () => {
+    const seed = parseInt($('ennSeed').value, 10);
+    if (Number.isNaN(seed)) { ennFlash('Số hạt giống không hợp lệ.', false); return; }
+    const orbit = generateOrbit(seed, 6);
+    lastEnneagram = orbit.join('');
+    $('ennOut').innerHTML = '<div class="trow"><span class="tid">Dãy</span><span class="tnum">' + lastEnneagram + '</span></div>' +
+      '<div class="hint" style="margin:6px 0 0">Quỹ đạo (6 bước): ' + orbit.join(' → ') + '</div>';
+    $('btnEnnApply').disabled = false;
+    $('btnEnnAdd').disabled = false;
+    ennFlash('Đã sinh dãy.', true);
+  });
+
+  $('btnEnnApply').addEventListener('click', () => {
+    if (!lastEnneagram) return;
+    if (busy) { ennFlash('Đang quay, chưa thể thao tác.', false); return; }
+    setTicket(lastEnneagram);
+    flash('Đã đưa dãy Enneagram vào ô chọn. Bấm “Thêm dãy vào vé” để lưu.', true);
+  });
+
+  $('btnEnnAdd').addEventListener('click', () => {
+    if (!lastEnneagram) return;
+    if (busy) { ennFlash('Đang quay, chưa thể thao tác.', false); return; }
+    if (addTicketNum(lastEnneagram)) flash('Đã thêm dãy Enneagram.', true);
+  });
 
   // ---------- Vé ----------
   function flash(msg, ok) {
@@ -1145,6 +1209,8 @@
     $('btnSuggest').disabled = v;
     $('btnSugAdd').disabled = v || !lastSug.length;
     $('btnClearStats').disabled = v;
+    $('btnEnnApply').disabled = v || !lastEnneagram;
+    $('btnEnnAdd').disabled = v || !lastEnneagram;
     setWheelsLocked(v);
   }
 

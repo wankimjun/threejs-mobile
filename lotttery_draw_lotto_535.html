@@ -269,6 +269,21 @@
     <div class="note">Số nóng/lạnh chỉ là thống kê mô tả trên dữ liệu đã có. Các kỳ quay độc lập nhau, nên thống kê không làm tăng xác suất trúng.</div>
   </section>
 
+  <section class="panel" id="enneagramPanel">
+    <h2>🔯 Sinh dãy Enneagram</h2>
+    <div class="hint">Sinh 1 vé (5 số chính 01–35 + 1 số đặc biệt 01–12) từ một số hạt giống theo thuật toán Enneagram (chu trình 1/7 + tam giác 9-3-6). 5 giá trị quỹ đạo đầu ánh xạ mod 9 sang số chính; giá trị thứ 6 sang số đặc biệt.</div>
+    <div class="row" style="margin-top:10px">
+      <label>Số hạt giống
+        <input type="number" id="ennSeed" value="1">
+      </label>
+      <button class="btn btn-primary btn-small" id="btnEnnGen">Sinh dãy</button>
+      <button class="btn btn-outline btn-small" id="btnEnnApply" disabled>Đưa vào ô chọn</button>
+      <button class="btn btn-primary btn-small" id="btnEnnAdd" disabled>Thêm thẳng vào vé</button>
+    </div>
+    <div class="srow" id="ennOut" style="justify-content:flex-start;margin-top:10px"></div>
+    <div class="msg" id="ennMsg"></div>
+  </section>
+
   <section class="panel">
     <h2>📣 Đối chiếu vé</h2>
     <div id="verdict"><div class="banner info">Chưa có kết quả để đối chiếu.</div></div>
@@ -317,6 +332,7 @@
   let history = [];          // hiển thị, tối đa 10 kỳ
   let sessionDraws = [];     // toàn bộ kỳ quay trong phiên, theo thứ tự thời gian (cũ -> mới)
   let importedDraws = [];    // dữ liệu người dùng nạp vào (cũ -> mới)
+  let lastEnneagram = null;  // { main:[...], sp:n }
 
   // ---------- Tiện ích ----------
   const $ = id => document.getElementById(id);
@@ -516,6 +532,80 @@
     flash('', true);
     renderBoards();
   }
+
+  // ---------- Enneagram (sinh dãy) ----------
+  const FLOW_MAP = { 1: 4, 4: 2, 2: 8, 8: 5, 5: 7, 7: 1, 9: 3, 3: 6, 6: 9 };
+
+  function normalizeEnne(n) {
+    n = Math.abs(Math.trunc(Number(n) || 0));
+    if (n === 0) return 9;
+    const r = n % 9;
+    return r === 0 ? 9 : r;
+  }
+
+  function generateOrbit(seed, length) {
+    let cur = normalizeEnne(seed);
+    const orbit = [cur];
+    for (let i = 1; i < length; i++) { cur = FLOW_MAP[cur]; orbit.push(cur); }
+    return orbit;
+  }
+
+  function orbitToMain(orbit, k) {
+    const used = new Set(), out = [];
+    for (const v of orbit) {
+      const cands = [];
+      for (let n = 1; n <= MAIN_N; n++) if (normalizeEnne(n) === v && !used.has(n)) cands.push(n);
+      if (!cands.length) continue;
+      const p = cands[Math.floor(Math.random() * cands.length)];
+      used.add(p); out.push(p);
+      if (out.length >= k) break;
+    }
+    return out.sort((a, b) => a - b);
+  }
+
+  function orbitToSpecial(v) {
+    const cands = [];
+    for (let n = 1; n <= SP_N; n++) if (normalizeEnne(n) === v) cands.push(n);
+    return cands.length ? cands[Math.floor(Math.random() * cands.length)] : 1 + Math.floor(Math.random() * SP_N);
+  }
+
+  function ennFlash(msg, ok) {
+    const m = $('ennMsg');
+    m.className = 'msg ' + (ok ? 'ok' : 'err');
+    m.textContent = msg;
+  }
+
+  $('btnEnnGen').addEventListener('click', () => {
+    const seed = parseInt($('ennSeed').value, 10);
+    if (Number.isNaN(seed)) { ennFlash('Số hạt giống không hợp lệ.', false); return; }
+    const orbit = generateOrbit(seed, 6);
+    const main = orbitToMain(orbit, MAIN_PICK);
+    const sp = orbitToSpecial(orbit[5]);
+    lastEnneagram = { main, sp };
+    const chips = main.map(n => '<span class="schip hot">' + pad(n) + '</span>').join('') +
+      '<span class="schip cold">ĐB ' + pad(sp) + '</span>';
+    $('ennOut').innerHTML = chips + '<div class="hint" style="width:100%;margin:6px 0 0">Quỹ đạo (6 bước): ' + orbit.join(' → ') + '</div>';
+    $('btnEnnApply').disabled = false;
+    $('btnEnnAdd').disabled = false;
+    ennFlash('Đã sinh vé.', true);
+  });
+
+  $('btnEnnApply').addEventListener('click', () => {
+    if (!lastEnneagram) return;
+    if (busy) { ennFlash('Đang quay, chưa thể thao tác.', false); return; }
+    setSelection(lastEnneagram);
+    flash('Đã đưa vé Enneagram vào ô chọn. Bấm "+ Thêm vé" để lưu.', true);
+    renderBoards();
+  });
+
+  $('btnEnnAdd').addEventListener('click', () => {
+    if (!lastEnneagram) return;
+    if (busy) { ennFlash('Đang quay, chưa thể thao tác.', false); return; }
+    tickets.push({ id: ticketSeq++, main: [...lastEnneagram.main], sp: lastEnneagram.sp });
+    renderTickets();
+    renderBoards();
+    flash('Đã thêm vé Enneagram.', true);
+  });
 
   // ---------- Lồng cầu ----------
   class Drum {
@@ -967,7 +1057,7 @@
   // ---------- Điều khiển ----------
   function lockUI(v) {
     ['btnStart', 'btnReset', 'addTicket', 'quickPick', 'clearSel', 'genBatch',
-     'clearTickets', 'btnImport', 'btnClearImport'].forEach(id => { $(id).disabled = v; });
+     'clearTickets', 'btnImport', 'btnClearImport', 'btnEnnApply', 'btnEnnAdd'].forEach(id => { $(id).disabled = v; });
     renderBoards();
   }
 
