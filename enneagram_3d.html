@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enneagram Gurdjieff - Mô phỏng 3D</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #05060d;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #e6e8f0; }
+  #app { position: fixed; inset: 0; }
+  #panel { position: absolute; top: 12px; left: 12px; width: 330px; max-height: calc(100% - 24px);
+    overflow: auto; box-sizing: border-box; padding: 14px; font-size: 13px;
+    background: rgba(12, 14, 28, 0.85); border: 1px solid rgba(120, 140, 255, 0.25);
+    border-radius: 12px; backdrop-filter: blur(6px); }
+  h1 { font-size: 16px; margin: 0 0 2px; }
+  .sub { color: #8a90b0; font-size: 12px; margin-bottom: 10px; }
+  label { display: block; margin: 10px 0 4px; color: #aab0cf; }
+  input[type=text] { width: 100%; box-sizing: border-box; padding: 7px 9px; border-radius: 8px;
+    border: 1px solid #2c3354; background: #0b0e1f; color: #fff; font-size: 13px; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  button { padding: 6px 10px; border-radius: 8px; border: 1px solid #343b66; background: #161b38;
+    color: #e6e8f0; cursor: pointer; font-size: 12px; }
+  button:hover { background: #1f2650; }
+  button.active { background: #3b4bd6; border-color: #6b7cff; color: #fff; }
+  .box { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: #0b0e1f; border: 1px solid #1f2546; }
+  .k { color: #8a90b0; }
+  .mono { font-family: ui-monospace, Menlo, Consolas, monospace; word-break: break-word; }
+  #lotteryOut { white-space: pre-line; }
+  #log { max-height: 170px; overflow: auto; font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 11.5px; line-height: 1.5; color: #c9cee6; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; margin-right: 10px; font-size: 12px; color: #aab0cf; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .hint { color: #6f76a0; font-size: 11px; margin-top: 8px; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app"></div>
+
+<div id="panel">
+  <h1>Enneagram Gurdjieff - Mô phỏng 3D</h1>
+  <div class="sub">Three.js · theo thuat_toan_enneagram_gurdjieff.md</div>
+
+  <label>Chế độ</label>
+  <div class="row" id="modes">
+    <button data-mode="element" class="active">1. Ánh xạ từng phần tử</button>
+    <button data-mode="octave">2. Tiến trình quãng tám</button>
+    <button data-mode="orbit">3. Quỹ đạo tiến hóa</button>
+  </div>
+
+  <label for="seq">Dãy số đầu vào (cách nhau bằng dấu phẩy)</label>
+  <input type="text" id="seq" value="12, 5, 3, 18, 7, 6, 11">
+
+  <label>Điều khiển</label>
+  <div class="row">
+    <button id="play">Chạy</button>
+    <button id="step">Bước</button>
+    <button id="reset">Đặt lại</button>
+    <button id="rotate">Xoay tự động</button>
+  </div>
+
+  <label>Tốc độ: <span id="speedVal">1.00</span>x</label>
+  <input type="range" id="speed" min="0.25" max="3" step="0.05" value="1" style="width:100%">
+
+  <label>Loại xổ số</label>
+  <select id="lotteryType">
+    <option value="keno">Keno (20/80)</option>
+    <option value="lotto">Lotto 5/35 + 1 ĐB (12)</option>
+    <option value="mega">Mega 6/45</option>
+    <option value="power">Power 6/55 + 1 ĐB (55)</option>
+    <option value="max3d">Max 3D (6 chữ số 1-9)</option>
+    <option value="xsmn">XSMN (6 chữ số 1-9)</option>
+  </select>
+
+  <label>Số hạt giống</label>
+  <input type="number" id="lotterySeed" value="1" min="0" style="width:100%">
+
+  <label>Số lượng vé</label>
+  <input type="number" id="lotteryCount" value="6" min="2" max="20" style="width:100%">
+
+  <div class="row" style="margin-top:6px">
+    <button id="genLottery" style="flex:1">Sinh dãy vé</button>
+    <button id="copyLottery" style="flex:1">Sao chép</button>
+  </div>
+
+  <div style="margin-top:8px" class="box">
+    <div class="k">Kết quả:</div>
+    <div class="mono" id="lotteryOut">—</div>
+  </div>
+
+  <div class="box">
+    <div><span class="k">Chuẩn hóa (mod 9):</span> <span class="mono" id="normEl">—</span></div>
+    <div style="margin-top:6px"><span class="k">Trạng thái hiện tại:</span> <b id="curEl">—</b></div>
+    <div style="margin-top:6px"><span class="k">Kết quả:</span> <span class="mono" id="outEl">—</span></div>
+    <div style="margin-top:6px"><span class="k">Tiến độ:</span> <span id="progEl">0/0</span></div>
+    <div style="margin-top:6px" id="cycEl"></div>
+  </div>
+
+  <div class="box">
+    <div class="k" style="margin-bottom:4px">Nhật ký</div>
+    <div id="log"></div>
+  </div>
+
+  <div class="box legend">
+    <span><i class="dot" style="background:#4dd8ff"></i>Lục giác 1/7</span>
+    <span><i class="dot" style="background:#ffb84d"></i>Tam giác 9-3-6</span><br>
+    <span><i class="dot" style="background:#7cf7ff"></i>Chuyển động</span>
+    <span><i class="dot" style="background:#ffb84d"></i>Cú sốc</span>
+    <span><i class="dot" style="background:#ff5577"></i>Mắc kẹt</span>
+  </div>
+
+  <div class="hint">Kéo chuột để xoay, cuộn để phóng to. Chế độ 2: điểm 2 và 5 là khoảng hở cần cú sốc. Xổ số: cùng hạt giống + loại + số lượng → cùng dãy vé.</div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ---------- Thuật toán (khớp với file .md) ----------
+const FLOW = {1:4, 4:2, 2:8, 8:5, 5:7, 7:1, 9:3, 3:6, 6:9};
+const HEX = [1, 4, 2, 8, 5, 7];
+const TRI = [9, 3, 6];
+const SHOCK = new Set([3, 6, 9]);
+const COLORS = { flow: 0x7cf7ff, shock: 0xffb84d, stuck: 0xff5577 };
+
+function norm(n) {
+  n = Math.abs(Math.trunc(n));
+  if (n === 0) return 9;
+  const r = n % 9;
+  return r === 0 ? 9 : r;
+}
+
+function buildElement(values) {
+  return values.map(x => {
+    const v = norm(x), out = FLOW[v];
+    return { kind: 'flow', from: v, to: out, curve: null, after: out,
+             text: `${x} → chuẩn hóa ${v} → biến đổi ${out}` };
+  });
+}
+
+function buildOctave(values) {
+  let state = 9;
+  const steps = [];
+  for (const x of values) {
+    const v = norm(x);
+    if (state === 2) {
+      if (SHOCK.has(v)) {
+        steps.push({ kind: 'shock', from: 2, to: 4, via: 3, after: 4,
+                     text: `${x} (v=${v}) là cú sốc → vượt điểm 3, lên 4` });
+        state = 4;
+      } else {
+        steps.push({ kind: 'stuck', from: 2, to: 2, after: 2,
+                     text: `${x} (v=${v}) không phải cú sốc → mắc tại 2` });
+      }
+    } else if (state === 5) {
+      if (v === 6 || v === 9) {
+        steps.push({ kind: 'shock', from: 5, to: 7, via: 6, after: 7,
+                     text: `${x} (v=${v}) là cú sốc → vượt điểm 6, lên 7` });
+        state = 7;
+      } else {
+        steps.push({ kind: 'stuck', from: 5, to: 5, after: 5,
+                     text: `${x} (v=${v}) chưa đủ cú sốc → mắc tại 5` });
+      }
+    } else {
+      const c = norm(state + v), nxt = FLOW[c];
+      steps.push({ kind: 'flow', from: state, to: nxt, after: nxt,
+                   text: `${state} + ${v} = ${state + v} → ${c} → ${nxt}` });
+      state = nxt;
+    }
+  }
+  return steps;
+}
+
+function generateOrbit(seed, length) {
+  let cur = norm(seed);
+  const orbit = [cur];
+  for (let i = 1; i < length; i++) { cur = FLOW[cur]; orbit.push(cur); }
+  return orbit;
+}
+
+function buildOrbit(seed) {
+  const orbit = generateOrbit(seed, 10);
+  const steps = [];
+  for (let t = 1; t < orbit.length; t++) {
+    const from = orbit[t - 1], to = orbit[t];
+    steps.push({ kind: 'flow', from, to, after: to,
+                 text: `Bước ${t}: ${from} → ${to}` });
+  }
+  return steps;
+}
+
+function orbitCycleLength(seed) {
+  let c = FLOW[seed], L = 1;
+  while (c !== seed) { c = FLOW[c]; L++; }
+  return L;
+}
+
+// ---------- Sinh dãy vé xổ số ----------
+const LOTTERY_CONFIG = {
+  keno: { mainN: 80, pick: 20, hasSpecial: false },
+  lotto: { mainN: 35, pick: 5, hasSpecial: true, specialN: 12 },
+  mega: { mainN: 45, pick: 6, hasSpecial: false },
+  power: { mainN: 55, pick: 6, hasSpecial: true, specialN: 55 },
+  max3d: { mainN: 9, pick: 6, hasSpecial: false, digits: true },
+  xsmn: { mainN: 9, pick: 6, hasSpecial: false, digits: true }
+};
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function pickFromOrbit(orbit, cfg, rng) {
+  const used = new Set(), main = [];
+  for (const v of orbit) {
+    if (main.length >= cfg.pick) break;
+    const cands = [];
+    if (cfg.digits) {
+      if (v >= 1 && v <= 9) cands.push(v);
+    } else {
+      for (let n = 1; n <= cfg.mainN; n++) if (norm(n) === v && !used.has(n)) cands.push(n);
+    }
+    if (!cands.length) continue;
+    const p = cands[Math.floor(rng() * cands.length)];
+    if (!cfg.digits) used.add(p);
+    main.push(p);
+  }
+  if (!cfg.digits) {
+    for (let n = 1; n <= cfg.mainN && main.length < cfg.pick; n++) {
+      if (!used.has(n)) { used.add(n); main.push(n); }
+    }
+    main.sort((a, b) => a - b);
+  }
+  return main;
+}
+
+function pickSpecial(spVal, cfg, used, rng) {
+  const cands = [];
+  for (let n = 1; n <= cfg.specialN; n++) if (norm(n) === spVal && !used.has(n)) cands.push(n);
+  if (cands.length) return cands[Math.floor(rng() * cands.length)];
+  for (let n = 1; n <= cfg.specialN; n++) if (!used.has(n)) return n;
+  return 1;
+}
+
+// ---------- Scene ----------
+const app = document.getElementById('app');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+app.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x05060d, 18, 40);
+
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(0, 7, 10);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.4;
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+const light = new THREE.PointLight(0xffffff, 1.2);
+light.position.set(6, 8, 6);
+scene.add(light);
+
+// Sao nền
+{
+  const geo = new THREE.BufferGeometry();
+  const pts = [];
+  for (let i = 0; i < 900; i++) pts.push((Math.random() - 0.5) * 60, (Math.random() - 0.5) * 60, (Math.random() - 0.5) * 60);
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  scene.add(new THREE.Points(geo, new THREE.PointsMaterial({ color: 0x7080c0, size: 0.06 })));
+}
+
+// Vị trí 9 điểm: vòng tròn nghiêng 3D
+const R = 3.4;
+const POS = {};
+for (let k = 1; k <= 9; k++) {
+  const th = Math.PI / 2 - (k - 1) * 2 * Math.PI / 9;
+  POS[k] = new THREE.Vector3(R * Math.cos(th), 0.42 * Math.sin(3 * th), R * Math.sin(th));
+}
+
+// Đường cong giữa hai điểm (có thể đi qua điểm trung gian)
+function makeCurve(a, b, via) {
+  const pa = POS[a], pb = POS[b];
+  let pts;
+  if (via) {
+    pts = [pa, POS[via], pb];
+  } else {
+    const mid = pa.clone().add(pb).multiplyScalar(0.5);
+    pts = [pa, mid.multiplyScalar(0.45), pb];
+  }
+  return new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+}
+
+// Vòng octave mờ (1→2→…→9→1)
+{
+  const list = [];
+  for (let k = 1; k <= 9; k++) list.push(POS[k]);
+  const ring = new THREE.CatmullRomCurve3(list, true);
+  scene.add(new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(ring.getPoints(240)),
+    new THREE.LineBasicMaterial({ color: 0x2a3266, transparent: true, opacity: 0.6 })
+  ));
+}
+
+// Cạnh có mũi tên
+const EDGE_MATS = {};
+function addEdge(a, b, color) {
+  const curve = makeCurve(a, b);
+  const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.35 });
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(48)), mat));
+  const arrow = new THREE.Mesh(
+    new THREE.ConeGeometry(0.13, 0.34, 14),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.7 })
+  );
+  arrow.position.copy(curve.getPointAt(0.55));
+  arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), curve.getTangentAt(0.55).normalize());
+  scene.add(arrow);
+  EDGE_MATS[`${a}-${b}`] = mat;
+}
+for (let i = 0; i < 6; i++) addEdge(HEX[i], HEX[(i + 1) % 6], 0x4dd8ff);
+addEdge(9, 3, 0xffb84d);
+addEdge(3, 6, 0xffb84d);
+addEdge(6, 9, 0xffb84d);
+
+// Nút và nhãn
+const NODES = {};
+function makeLabel(text, color) {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.font = 'bold 84px system-ui';
+  ctx.fillStyle = color;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 64, 68);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: new THREE.CanvasTexture(c), transparent: true, depthTest: false
+  }));
+  sp.scale.set(0.8, 0.8, 1);
+  return sp;
+}
+for (let k = 1; k <= 9; k++) {
+  const isTri = TRI.includes(k);
+  const color = isTri ? 0xffb84d : 0x4dd8ff;
+  const mesh = new THREE.Mesh(
+    new THREE.SphereGeometry(0.32, 32, 24),
+    new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.15, roughness: 0.35, metalness: 0.1 })
+  );
+  mesh.position.copy(POS[k]);
+  scene.add(mesh);
+  NODES[k] = mesh;
+
+  const label = makeLabel(String(k), isTri ? '#ffb84d' : '#4dd8ff');
+  label.position.copy(POS[k].clone().multiplyScalar(1.22));
+  label.position.y += 0.5;
+  scene.add(label);
+}
+
+function setActive(k) {
+  for (const key in NODES) {
+    const n = NODES[key];
+    const on = Number(key) === k;
+    n.material.emissiveIntensity = on ? 1.2 : 0.15;
+    n.scale.setScalar(on ? 1.35 : 1);
+  }
+}
+
+// Hạt chuyển động, vệt và vòng báo mắc kẹt
+const particle = new THREE.Mesh(new THREE.SphereGeometry(0.17, 24, 16), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+particle.add(new THREE.Mesh(new THREE.SphereGeometry(0.38, 20, 14),
+  new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18 })));
+particle.visible = false;
+scene.add(particle);
+
+const trail = new THREE.Line(new THREE.BufferGeometry(),
+  new THREE.LineBasicMaterial({ color: COLORS.flow, transparent: true, opacity: 0.95 }));
+scene.add(trail);
+
+const pulse = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.6, 40),
+  new THREE.MeshBasicMaterial({ color: COLORS.stuck, transparent: true, opacity: 0.9, side: THREE.DoubleSide }));
+pulse.visible = false;
+scene.add(pulse);
+
+// ---------- Trạng thái mô phỏng ----------
+let mode = 'element';
+let values = [];
+let steps = [];
+let idx = 0;
+let anim = null;
+let playing = false;
+let loop = false;
+let waitT = 0;
+let speed = 1;
+let initState = null;
+
+const $ = id => document.getElementById(id);
+const normEl = $('normEl'), curEl = $('curEl'), outEl = $('outEl'), progEl = $('progEl'),
+      cycEl = $('cycEl'), logEl = $('log'), seqInput = $('seq'), playBtn = $('play');
+
+function parseInput() {
+  return seqInput.value.split(/[,\s]+/).filter(s => s !== '').map(Number).filter(n => !isNaN(n));
+}
+
+function resetTrail() {
+  trail.geometry.dispose();
+  trail.geometry = new THREE.BufferGeometry();
+}
+
+function refreshInfo() {
+  const cur = idx > 0 ? steps[idx - 1].after : initState;
+  curEl.textContent = cur == null ? '—' : cur;
+  const shown = steps.slice(0, idx).map(s => s.after);
+  outEl.textContent = shown.length ? shown.join(', ') : '—';
+  progEl.textContent = `${idx}/${steps.length}`;
+}
+
+function syncButtons() {
+  playBtn.textContent = playing ? 'Tạm dừng' : 'Chạy';
+}
+
+function resetRun() {
+  idx = 0;
+  waitT = 0;
+  anim = null;
+  resetTrail();
+  particle.visible = false;
+  pulse.visible = false;
+  logEl.textContent = '';
+  setActive(initState);
+  refreshInfo();
+}
+
+function rebuild() {
+  values = parseInput();
+  anim = null;
+  resetTrail();
+  particle.visible = false;
+  pulse.visible = false;
+  idx = 0;
+  waitT = 0;
+  loop = mode === 'orbit';
+  cycEl.textContent = '';
+
+  if (!values.length) {
+    steps = [];
+    initState = null;
+  } else if (mode === 'element') {
+    steps = buildElement(values);
+    initState = null;
+  } else if (mode === 'octave') {
+    steps = buildOctave(values);
+    initState = 9;
+  } else {
+    const seed = norm(values[0]);
+    steps = buildOrbit(seed);
+    initState = seed;
+    cycEl.innerHTML = `<span class="k">Chu kỳ độ dài:</span> <b>${orbitCycleLength(seed)}</b>`;
+  }
+
+  attachCurves();
+  normEl.textContent = values.length ? values.map(norm).join(', ') : '—';
+  setActive(initState);
+  logEl.textContent = values.length ? '' : 'Nhập dãy số để bắt đầu.';
+  refreshInfo();
+}
+
+function startStep() {
+  if (idx >= steps.length) return false;
+  const s = steps[idx];
+  resetTrail();
+  pulse.visible = false;
+  pulse.scale.setScalar(1);
+  particle.visible = false;
+
+  for (const k in EDGE_MATS) EDGE_MATS[k].opacity = 0.25;
+  if (s.kind === 'flow' && EDGE_MATS[`${s.from}-${s.to}`]) EDGE_MATS[`${s.from}-${s.to}`].opacity = 1;
+
+  setActive(s.from);
+
+  if (s.kind === 'stuck') {
+    pulse.visible = true;
+    pulse.position.copy(POS[s.from]);
+    pulse.material.color.set(COLORS.stuck);
+    pulse.material.opacity = 0.9;
+  } else {
+    particle.visible = true;
+    particle.position.copy(POS[s.from]);
+    particle.material.color.set(COLORS[s.kind]);
+    particle.children[0].material.color.set(COLORS[s.kind]);
+    trail.material.color.set(COLORS[s.kind]);
+  }
+
+  const base = s.kind === 'stuck' ? 0.9 : (s.kind === 'shock' ? 1.8 : 1.3);
+  anim = { step: s, t: 0, dur: base / speed };
+  return true;
+}
+
+function drawAnim(t) {
+  const s = anim.step;
+  if (s.kind === 'stuck') {
+    pulse.scale.setScalar(1 + t * 1.8);
+    pulse.material.opacity = 0.9 * (1 - t);
+    return;
+  }
+  const e = t * t * (3 - 2 * t);
+  particle.position.copy(s.curve.getPointAt(e));
+  const N = 40, pts = [];
+  for (let i = 0; i <= N; i++) pts.push(s.curve.getPointAt(e * i / N));
+  trail.geometry.dispose();
+  trail.geometry = new THREE.BufferGeometry().setFromPoints(pts);
+}
+
+function finish() {
+  const s = anim.step;
+  anim = null;
+  pulse.visible = false;
+  setActive(s.to);
+  if (s.kind !== 'stuck') particle.position.copy(POS[s.to]);
+  idx++;
+  const d = document.createElement('div');
+  d.textContent = `${idx}. ${s.text}`;
+  logEl.appendChild(d);
+  logEl.scrollTop = logEl.scrollHeight;
+  refreshInfo();
+}
+
+// Gắn đường cong cho các bước flow/shock (khởi tạo một lần khi dựng)
+function attachCurves() {
+  for (const s of steps) {
+    if (s.kind !== 'stuck' && !s.curve) s.curve = makeCurve(s.from, s.to, s.via);
+  }
+}
+
+// ---------- Điều khiển ----------
+const clock = new THREE.Clock();
+function tick(dt) {
+  if (anim) {
+    anim.t = Math.min(1, anim.t + dt / anim.dur);
+    drawAnim(anim.t);
+    if (anim.t >= 1) finish();
+  } else if (playing) {
+    if (idx < steps.length) {
+      startStep();
+    } else if (loop) {
+      waitT += dt;
+      if (waitT > 1.5) { resetRun(); startStep(); }
+    } else {
+      playing = false;
+      syncButtons();
+    }
+  }
+}
+
+playBtn.onclick = () => {
+  if (!steps.length) return;
+  playing = !playing;
+  if (playing && !loop && idx >= steps.length) resetRun();
+  syncButtons();
+};
+
+$('step').onclick = () => {
+  if (anim || !steps.length) return;
+  playing = false;
+  syncButtons();
+  if (idx >= steps.length) {
+    if (!loop) return;
+    resetRun();
+  }
+  startStep();
+};
+
+$('reset').onclick = () => {
+  playing = false;
+  syncButtons();
+  rebuild();
+};
+
+$('rotate').onclick = () => {
+  controls.autoRotate = !controls.autoRotate;
+};
+
+const modeButtons = document.querySelectorAll('#modes button');
+modeButtons.forEach(btn => {
+  btn.onclick = () => {
+    mode = btn.dataset.mode;
+    modeButtons.forEach(b => b.classList.toggle('active', b === btn));
+    playing = false;
+    syncButtons();
+    rebuild();
+  };
+});
+
+const applyInput = () => { playing = false; syncButtons(); rebuild(); };
+seqInput.addEventListener('change', applyInput);
+seqInput.addEventListener('keydown', e => { if (e.key === 'Enter') applyInput(); });
+
+const speedInput = $('speed');
+speedInput.addEventListener('input', () => {
+  speed = parseFloat(speedInput.value);
+  $('speedVal').textContent = speed.toFixed(2);
+});
+
+$('genLottery').onclick = () => {
+  const cfg = LOTTERY_CONFIG[$('lotteryType').value];
+  const seed = parseInt($('lotterySeed').value, 10);
+  if (Number.isNaN(seed)) { $('lotteryOut').textContent = 'Số hạt giống không hợp lệ.'; return; }
+  const count = Math.min(20, Math.max(2, parseInt($('lotteryCount').value, 10) || 1));
+  const stride = cfg.pick + (cfg.hasSpecial ? 1 : 0);
+  const orbit = generateOrbit(seed, count * stride);
+  const rng = mulberry32(seed);
+  const lines = [];
+  for (let i = 0; i < count; i++) {
+    const seg = orbit.slice(i * stride, i * stride + cfg.pick);
+    const main = pickFromOrbit(seg, cfg, rng);
+    let line = `Vé ${i + 1}: ` + main.map(n => String(n).padStart(cfg.digits ? 1 : 2, '0')).join(cfg.digits ? '' : ' - ');
+    if (cfg.hasSpecial) {
+      const spVal = orbit[i * stride + cfg.pick];
+      const special = pickSpecial(spVal, cfg, new Set(main), rng);
+      line += cfg.digits ? '' : ` | ĐB: ${String(special).padStart(2, '0')}`;
+    }
+    lines.push(line);
+  }
+  const shown = orbit.slice(0, 24).join(' → ') + (orbit.length > 24 ? ' …' : '');
+  lines.push(`Quỹ đạo: ${shown}`);
+  $('lotteryOut').textContent = lines.join('\n');
+};
+
+$('copyLottery').onclick = async () => {
+  const t = $('lotteryOut').textContent;
+  if (t !== '—') { await navigator.clipboard.writeText(t); alert('Đã sao chép: ' + t); }
+};
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// Khởi tạo
+rebuild();
+
+// Vòng lặp hiển thị
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.1);
+  tick(dt);
+  pulse.lookAt(camera.position);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>
