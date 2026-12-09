@@ -259,6 +259,17 @@
             box-shadow: 0 0 14px rgba(246, 201, 89, 0.5);
         }
 
+        .ball-badge.special {
+            width: auto;
+            min-width: 42px;
+            padding: 0 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            background: radial-gradient(circle at 30% 30%, #9be9f5, #1a9bb5);
+            color: #0d0b18;
+            box-shadow: 0 0 14px rgba(92, 225, 230, 0.5);
+        }
+
         .detail-note {
             font-size: 11.5px;
             line-height: 1.45;
@@ -372,6 +383,17 @@
         <button id="btn-prev">◀ Trước</button>
         <button id="btn-random" class="primary">✦ Giấc Mơ Ngẫu Nhiên</button>
         <button id="btn-next">Tiếp ▶</button>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:rgba(244,241,234,.8)">Loại xổ số
+          <select id="ennType" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:6px 8px;font-size:12.5px">
+            <option value="dream" selected>Lô đề 00–99</option>
+            <option value="keno">Keno 2–10/80</option>
+            <option value="lotto">Lotto 5/35 + ĐB</option>
+            <option value="mega">Mega 6/45</option>
+            <option value="power">Power 6/55 + ĐB</option>
+            <option value="max3d">Max 3D (6 chữ số)</option>
+            <option value="xsmn">XSMN (6 chữ số)</option>
+          </select>
+        </label>
         <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:rgba(244,241,234,.8)">Hạt giống
           <input type="number" id="ennSeed" value="1" style="width:84px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:6px 10px;font-size:12.5px;outline:none">
         </label>
@@ -1738,27 +1760,79 @@ xây nhà|14,16
         const FLOW_MAP = { 1: 4, 4: 2, 2: 8, 8: 5, 5: 7, 7: 1, 9: 3, 3: 6, 6: 9 };
         function normalizeEnne(n) { n = Math.abs(Math.trunc(Number(n) || 0)); if (n === 0) return 9; const r = n % 9; return r === 0 ? 9 : r; }
         function generateOrbit(seed, length) { let c = normalizeEnne(seed); const o = [c]; for (let i = 1; i < length; i++) { c = FLOW_MAP[c]; o.push(c); } return o; }
-        function orbitToNums(orbit, k) {
+        // pick: null = dùng ô Số lượng (2–10); digits: true = lấy chữ số trực tiếp từ quỹ đạo
+        const LOTTERY_CONFIG = {
+            dream: { label: 'Lô đề 00–99', min: 0, max: 99, pick: null, hasSpecial: false },
+            keno: { label: 'Keno 2–10/80', min: 1, max: 80, pick: null, hasSpecial: false },
+            lotto: { label: 'Lotto 5/35 + ĐB', min: 1, max: 35, pick: 5, hasSpecial: true, specialN: 12 },
+            mega: { label: 'Mega 6/45', min: 1, max: 45, pick: 6, hasSpecial: false },
+            power: { label: 'Power 6/55 + ĐB', min: 1, max: 55, pick: 6, hasSpecial: true, specialN: 55 },
+            max3d: { label: 'Max 3D (6 chữ số)', digits: true, pick: 6, hasSpecial: false },
+            xsmn: { label: 'XSMN (6 chữ số)', digits: true, pick: 6, hasSpecial: false }
+        };
+        function mulberry32(seed) {
+            let a = seed >>> 0;
+            return function () {
+                a = (a + 0x6D2B79F5) >>> 0;
+                let t = a;
+                t = Math.imul(t ^ (t >>> 15), t | 1);
+                t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+                return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+            };
+        }
+        function pickFromOrbit(orbit, cfg, rng) {
             const used = new Set(), out = [];
             for (const v of orbit) {
-                const cands = []; for (let n = 0; n <= 99; n++) if (normalizeEnne(n) === v && !used.has(n)) cands.push(n);
+                if (out.length >= cfg.pick) break;
+                const cands = [];
+                for (let n = cfg.min; n <= cfg.max; n++) if (normalizeEnne(n) === v && !used.has(n)) cands.push(n);
                 if (!cands.length) continue;
-                const p = cands[Math.floor(Math.random() * cands.length)]; used.add(p); out.push(p);
-                if (out.length >= k) break;
+                const p = cands[Math.floor(rng() * cands.length)];
+                used.add(p); out.push(p);
+            }
+            for (let n = cfg.min; n <= cfg.max && out.length < cfg.pick; n++) {
+                if (!used.has(n)) { used.add(n); out.push(n); }
             }
             return out.sort((a, b) => a - b);
         }
+        function pickSpecial(spVal, cfg, used, rng) {
+            const cands = [];
+            for (let n = 1; n <= cfg.specialN; n++) if (normalizeEnne(n) === spVal && !used.has(n)) cands.push(n);
+            if (cands.length) return cands[Math.floor(rng() * cands.length)];
+            for (let n = 1; n <= cfg.specialN; n++) if (!used.has(n)) return n;
+            return 1;
+        }
+        const ennTypeEl = document.getElementById('ennType');
+        const ennCountEl = document.getElementById('ennCount');
+        function syncEnnCountEnabled() {
+            const cfg = LOTTERY_CONFIG[ennTypeEl.value] || LOTTERY_CONFIG.dream;
+            ennCountEl.disabled = cfg.pick !== null;
+        }
+        ennTypeEl.addEventListener('change', syncEnnCountEnabled);
+        syncEnnCountEnabled();
         document.getElementById('btnEnnGen').addEventListener('click', () => {
             const seed = parseInt(document.getElementById('ennSeed').value, 10);
             if (Number.isNaN(seed)) { alert('Số hạt giống không hợp lệ.'); return; }
-            const k = Number(document.getElementById('ennCount').value);
-            const orbit = generateOrbit(seed, k);
-            const nums = orbitToNums(orbit, k);
-            detailBadge.textContent = `Dãy Enneagram · hạt giống ${seed}`;
+            const baseCfg = LOTTERY_CONFIG[ennTypeEl.value] || LOTTERY_CONFIG.dream;
+            const k = baseCfg.pick !== null ? baseCfg.pick : Number(ennCountEl.value);
+            const cfg = { ...baseCfg, pick: k };
+            const orbit = generateOrbit(seed, k + (cfg.hasSpecial ? 1 : 0));
+            const rng = mulberry32(seed);
+            let main, special = null;
+            if (cfg.digits) {
+                main = orbit.slice(0, k);
+            } else {
+                main = pickFromOrbit(orbit.slice(0, k), cfg, rng);
+                if (cfg.hasSpecial) special = pickSpecial(orbit[k], cfg, new Set(main), rng);
+            }
+            detailBadge.textContent = `${cfg.label} · Dãy Enneagram · hạt giống ${seed}`;
             detailTitle.textContent = `Quỹ đạo: ${orbit.join(' → ')}`;
-            detailBalls.innerHTML = nums.map((n) => `<div class="ball-badge">${pad2(n)}</div>`).join('');
+            let ballsHtml = main.map((n) => `<div class="ball-badge">${cfg.digits ? String(n) : pad2(n)}</div>`).join('');
+            if (special !== null) ballsHtml += `<div class="ball-badge special" title="Số đặc biệt">ĐB ${pad2(special)}</div>`;
+            detailBalls.innerHTML = ballsHtml;
             document.querySelectorAll('.dream-item').forEach((el) => el.classList.remove('active'));
-            highlightSphere(nums);
+            const sphereNums = [...new Set([...main, ...(special !== null ? [special] : [])])].filter((n) => n >= 0 && n <= 99);
+            highlightSphere(sphereNums);
         });
         // Khởi tạo dữ liệu ban đầu
         renderDreamList(DREAM_BOOK);
