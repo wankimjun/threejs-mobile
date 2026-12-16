@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Liên Kết Max 3D 3D - Three.js</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+            background-color: #06050e;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: #f4f1ea;
+            user-select: none;
+        }
+
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            display: block;
+            cursor: grab;
+        }
+
+        #canvas-container:active {
+            cursor: grabbing;
+        }
+
+        .no-webgl {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            padding: 24px;
+            text-align: center;
+            font-size: 14px;
+            color: rgba(244, 241, 234, 0.75);
+        }
+
+        /* Tiêu đề góc trên trái */
+        .hud-top {
+            position: fixed;
+            top: 20px;
+            left: 24px;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .hud-top h1 {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            color: #f6c959;
+            text-shadow: 0 0 16px rgba(246, 201, 89, 0.45);
+        }
+
+        .hud-top p {
+            font-size: 12.5px;
+            color: rgba(244, 241, 234, 0.7);
+            margin-top: 4px;
+        }
+
+        /* Panel bên trái */
+        .side-panel {
+            position: fixed;
+            top: 84px;
+            left: 24px;
+            width: 340px;
+            max-width: calc(100vw - 48px);
+            max-height: calc(100vh - 180px);
+            display: flex;
+            flex-direction: column;
+            background: rgba(15, 13, 28, 0.82);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(246, 201, 89, 0.25);
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+            z-index: 10;
+            overflow-y: auto;
+        }
+
+        .side-panel::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .side-panel::-webkit-scrollbar-thumb {
+            background: rgba(246, 201, 89, 0.3);
+            border-radius: 999px;
+        }
+
+        .mode-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .mode-tab {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.06);
+            color: #f4f1ea;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            padding: 8px 10px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+
+        .mode-tab:hover {
+            border-color: #f6c959;
+        }
+
+        .mode-tab.active {
+            background: #f6c959;
+            color: #0d0b18;
+            border-color: #f6c959;
+        }
+
+        .hint {
+            font-size: 12px;
+            line-height: 1.5;
+            color: rgba(244, 241, 234, 0.65);
+            margin-bottom: 10px;
+        }
+
+        /* Lưới 10x8 số 01-80 */
+        .board {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+
+        .cell {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 7px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.05);
+            color: #f4f1ea;
+            font-weight: 700;
+            font-size: 12px;
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+            font-family: inherit;
+        }
+
+        .cell:hover {
+            border-color: #f6c959;
+        }
+
+        .cell.sel {
+            background: #f6c959;
+            border-color: #f6c959;
+            color: #0d0b18;
+        }
+
+        .cell .order-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            min-width: 16px;
+            height: 16px;
+            border-radius: 999px;
+            background: #5ce1e6;
+            color: #0d0b18;
+            font-size: 10px;
+            font-weight: 800;
+            display: grid;
+            place-items: center;
+            padding: 0 3px;
+            box-shadow: 0 0 8px rgba(92, 225, 230, 0.6);
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        .counter {
+            font-size: 12.5px;
+            color: rgba(244, 241, 234, 0.75);
+        }
+
+        .counter b {
+            color: #f6c959;
+        }
+
+        .row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        button.btn {
+            background: rgba(255, 255, 255, 0.06);
+            color: #f4f1ea;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.18s;
+            font-family: inherit;
+        }
+
+        button.btn:hover:not(:disabled) {
+            background: rgba(246, 201, 89, 0.2);
+            border-color: #f6c959;
+        }
+
+        button.btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        button.btn.primary {
+            background: #f6c959;
+            color: #0d0b18;
+            border-color: #f6c959;
+            font-weight: 700;
+        }
+
+        button.btn.primary:disabled {
+            background: rgba(255, 255, 255, 0.06);
+            color: #f4f1ea;
+            border-color: rgba(255, 255, 255, 0.16);
+            font-weight: 500;
+        }
+
+        .loop-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
+            color: rgba(244, 241, 234, 0.85);
+            cursor: pointer;
+        }
+
+        .msg {
+            font-size: 12.5px;
+            min-height: 1.3em;
+            margin-bottom: 8px;
+        }
+
+        .msg.err {
+            color: #f87171;
+        }
+
+        .msg.ok {
+            color: #4ade80;
+        }
+
+        select,
+        input[type="number"] {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #fff;
+            border-radius: 999px;
+            padding: 6px 8px;
+            font-size: 12.5px;
+            font-family: inherit;
+        }
+
+        select:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #f6c959;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            accent-color: #f6c959;
+            min-width: 110px;
+        }
+
+        .field-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            font-size: 12.5px;
+            color: rgba(244, 241, 234, 0.8);
+        }
+
+        .field-row b {
+            color: #f6c959;
+        }
+
+        textarea.import-box {
+            width: 100%;
+            resize: vertical;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 10px;
+            color: #fff;
+            padding: 8px 10px;
+            font-family: ui-monospace, Consolas, monospace;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        textarea.import-box:focus {
+            outline: none;
+            border-color: #f6c959;
+        }
+
+        .sub-label {
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: rgba(244, 241, 234, 0.75);
+            margin: 6px 0;
+        }
+
+        .rank-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 8px;
+        }
+
+        .rank-chip {
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: rgba(92, 225, 230, 0.12);
+            border: 1px solid rgba(92, 225, 230, 0.4);
+            color: #a5f3fc;
+        }
+
+        .rank-chip small {
+            font-weight: 500;
+            opacity: 0.75;
+        }
+
+        .cell.sel1 {
+            background: #f6c959;
+            border-color: #f6c959;
+            color: #0d0b18;
+        }
+
+        .cell.sel2 {
+            background: #059669;
+            border-color: #10b981;
+            color: #ffffff;
+        }
+
+        .ball-badge.empty {
+            background: rgba(255, 255, 255, 0.08);
+            color: rgba(244, 241, 234, 0.45);
+            box-shadow: none;
+        }
+
+        .ball-badge.set2 {
+            background: radial-gradient(circle at 30% 30%, #6ee7b7, #059669);
+            color: #06281c;
+            box-shadow: 0 0 14px rgba(16, 185, 129, 0.55);
+        }
+
+        /* Danh sách chuỗi đã lưu */
+        .saved-block {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 10px;
+            margin-top: 2px;
+        }
+
+        .saved-title {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #5ce1e6;
+            margin-bottom: 8px;
+        }
+
+        .saved-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 9px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid transparent;
+            margin-bottom: 6px;
+        }
+
+        .saved-nums {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #f6c959;
+        }
+
+        .saved-actions {
+            display: flex;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .saved-actions button {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #f4f1ea;
+            border-radius: 8px;
+            padding: 3px 8px;
+            font-size: 11px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .saved-actions button:hover {
+            border-color: #f6c959;
+            color: #f6c959;
+        }
+
+        .empty-note {
+            font-size: 12px;
+            color: rgba(244, 241, 234, 0.55);
+            line-height: 1.5;
+        }
+
+        .empty-note a {
+            color: #5ce1e6;
+        }
+
+        /* Thẻ chi tiết bên phải */
+        .detail-card {
+            position: fixed;
+            top: 20px;
+            right: 24px;
+            width: 310px;
+            max-width: calc(100vw - 48px);
+            max-height: calc(100vh - 140px);
+            overflow-y: auto;
+            background: rgba(15, 13, 28, 0.84);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(92, 225, 230, 0.3);
+            border-radius: 16px;
+            padding: 18px 20px;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+            z-index: 10;
+        }
+
+        .detail-card::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .detail-card::-webkit-scrollbar-thumb {
+            background: rgba(92, 225, 230, 0.3);
+            border-radius: 999px;
+        }
+
+        .detail-badge {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #5ce1e6;
+            margin-bottom: 6px;
+        }
+
+        .detail-title {
+            font-size: 19px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 12px;
+            word-break: break-word;
+        }
+
+        .detail-balls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .ball-badge {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            font-weight: 800;
+            background: radial-gradient(circle at 30% 30%, #ffe699, #d4941a);
+            color: #120e1c;
+            box-shadow: 0 0 14px rgba(246, 201, 89, 0.5);
+        }
+
+        .ball-badge.linked {
+            background: radial-gradient(circle at 30% 30%, #ffb59d, #d94f30);
+            color: #fff;
+            box-shadow: 0 0 14px rgba(217, 79, 48, 0.55);
+        }
+
+        .detail-chain {
+            font-size: 13px;
+            color: #f6c959;
+            font-weight: 700;
+            margin-bottom: 12px;
+            word-break: break-word;
+        }
+
+        .detail-meta {
+            font-size: 12.5px;
+            color: rgba(244, 241, 234, 0.75);
+            line-height: 1.55;
+            margin-bottom: 10px;
+        }
+
+        .detail-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .detail-note {
+            font-size: 11.5px;
+            line-height: 1.45;
+            color: rgba(244, 241, 234, 0.6);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 10px;
+        }
+
+        .pair-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .pair-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 7px 10px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.18s;
+            font-size: 12.5px;
+        }
+
+        .pair-item:hover {
+            background: rgba(255, 255, 255, 0.09);
+            border-color: rgba(246, 201, 89, 0.45);
+        }
+
+        .pair-item .pair-nums {
+            font-weight: 800;
+            color: #f6c959;
+        }
+
+        .pair-item .pair-freq {
+            color: rgba(244, 241, 234, 0.7);
+            font-size: 11.5px;
+        }
+
+        /* Thanh điều khiển bên dưới */
+        .control-bar {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            background: rgba(15, 13, 28, 0.84);
+            backdrop-filter: blur(12px);
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            z-index: 10;
+            max-width: calc(100vw - 32px);
+        }
+
+        .control-bar button {
+            background: rgba(255, 255, 255, 0.06);
+            color: #f4f1ea;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .control-bar button:hover {
+            background: rgba(246, 201, 89, 0.2);
+            border-color: #f6c959;
+        }
+
+        .control-bar button.primary {
+            background: #f6c959;
+            color: #0d0b18;
+            border-color: #f6c959;
+            font-weight: 700;
+        }
+
+        .control-bar label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
+            color: rgba(244, 241, 234, 0.8);
+        }
+
+        @media (max-width: 768px) {
+            .side-panel {
+                top: auto;
+                bottom: 72px;
+                left: 16px;
+                width: calc(100vw - 32px);
+                max-height: 240px;
+            }
+
+            .detail-card {
+                top: 72px;
+                right: 16px;
+                width: calc(100vw - 32px);
+                padding: 12px 16px;
+                max-height: 200px;
+            }
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+
+<body>
+    <div class="hud-top">
+        <h1>LIÊN KẾT MAX 3D 3D</h1>
+        <p>30 chữ số trên 3 vòng Trăm · Chục · Đơn vị • Kéo chuột: xoay • Cuộn: zoom • Click chữ số để tạo bộ</p>
+    </div>
+
+    <!-- Panel trái: chế độ + lưới số / thống kê + chuỗi đã lưu -->
+    <div class="side-panel">
+        <div class="mode-tabs">
+            <button type="button" class="mode-tab active" id="tab-manual">✋ Chọn tay</button>
+            <button type="button" class="mode-tab" id="tab-stats">📊 Thống kê</button>
+        </div>
+
+        <div id="manual-controls">
+            <div class="field-row">
+                <label for="game-mode-sel">Chế độ</label>
+                <select id="game-mode-sel">
+                    <option value="max3d" selected>Max 3D (1 bộ)</option>
+                    <option value="max3dplus">Max 3D+ (2 bộ, đảo số)</option>
+                    <option value="max3dpro">Max 3D Pro (1 bộ)</option>
+                </select>
+            </div>
+            <div class="mode-tabs" id="set-tabs" style="display:none">
+                <button type="button" class="mode-tab active" id="set-tab-0">Bộ 1</button>
+                <button type="button" class="mode-tab" id="set-tab-1">Bộ 2</button>
+            </div>
+            <div class="hint">Click chữ số trên 3 vòng (màu theo hàng) hoặc lưới dưới đây: mỗi hàng chọn 1 chữ số cho bộ đang chọn, nối <b>Trăm → Chục → Đơn vị</b> thành bộ số 3 chữ số.</div>
+            <div class="sub-label" style="color:#5ce1e6">Hàng trăm</div>
+            <div class="board" id="board-pos0"></div>
+            <div class="sub-label" style="color:#f6c959">Hàng chục</div>
+            <div class="board" id="board-pos1"></div>
+            <div class="sub-label" style="color:#e879f9">Hàng đơn vị</div>
+            <div class="board" id="board-pos2"></div>
+            <div class="toolbar">
+                <div class="counter" id="selCount">Bộ 1: 0/3</div>
+                <button type="button" class="btn" id="btn-clear">✕ Xóa hết</button>
+            </div>
+            <div class="row">
+                <button type="button" class="btn" id="btn-undo">↩ Hoàn tác</button>
+                <label class="loop-label" title="Nối thêm số cuối về số đầu tiên">
+                    <input type="checkbox" id="close-loop" /> Khép vòng
+                </label>
+            </div>
+            <div class="msg" id="manual-msg"></div>
+        </div>
+
+        <div id="stats-controls" style="display:none">
+            <div class="field-row">
+                <label for="src-sel">Nguồn dữ liệu</label>
+                <select id="src-sel">
+                    <option value="sim" selected>Mô phỏng (max3d_draws_v1)</option>
+                    <option value="real">Kết quả thật (results.json)</option>
+                </select>
+                <button type="button" class="btn" id="btn-reload-stats">🔄 Đọc lại dữ liệu</button>
+            </div>
+            <div class="hint" id="src-hint">Đọc các kỳ đã quay đủ 20 lượt trong <code>lotttery_draw_max_3d.html</code> (key <code>max3d_draws_v1</code>, gộp mọi chế độ) và nối các cặp chữ số liên-vị trí <b>cùng xuất hiện trong một số</b>.</div>
+            <div class="field-row">
+                <label for="win-sel">Cửa sổ kỳ</label>
+                <select id="win-sel">
+                    <option value="10">10 kỳ gần nhất</option>
+                    <option value="20">20 kỳ gần nhất</option>
+                    <option value="50">50 kỳ gần nhất</option>
+                    <option value="all" selected>Tất cả kỳ đã lưu</option>
+                </select>
+            </div>
+            <div class="field-row">
+                <label for="freq-range">Cặp xuất hiện ≥</label>
+                <input type="range" id="freq-range" min="1" max="2" value="2" step="1" />
+                <b id="freq-value">2</b><span>lần</span>
+            </div>
+            <div class="detail-meta" id="stats-meta">Chưa đọc dữ liệu.</div>
+            <div id="import-block">
+                <div class="sub-label">Nạp thêm kết quả (tự nhập vào màn này)</div>
+                <div class="hint">Mỗi dòng một kỳ gồm các số 3 chữ số cách nhau bởi khoảng trắng: <b>123 456 789</b>. Dòng trùng kỳ đã có sẽ bị bỏ qua.</div>
+                <textarea class="import-box" id="import-box" rows="4" placeholder="123 456 789 012&#10;345 678 901 234"></textarea>
+                <div class="row">
+                    <button type="button" class="btn primary" id="btn-import-add">⬇ Nạp thêm</button>
+                    <button type="button" class="btn" id="btn-import-clear">Xóa dữ liệu tự nhập</button>
+                </div>
+            </div>
+            <div class="msg" id="stats-msg"></div>
+        </div>
+
+        <div class="saved-block">
+            <div class="saved-title">Chuỗi đã lưu (<span id="saved-count">0</span>)</div>
+            <div id="saved-list"><div class="empty-note">Chưa lưu chuỗi nào. Tạo chuỗi ở mode Chọn tay rồi bấm “Lưu chuỗi”.</div></div>
+        </div>
+    </div>
+
+    <!-- Thẻ chi tiết bên phải -->
+    <div class="detail-card">
+        <div id="detail-manual">
+            <div class="detail-badge">Chuỗi liên kết đang tạo</div>
+            <div class="detail-title" id="detail-title">Chưa chọn số nào</div>
+            <div class="detail-balls" id="detail-balls"></div>
+            <div class="detail-chain" id="detail-chain"></div>
+            <div class="detail-actions">
+                <button type="button" class="btn primary" id="btn-copy" title="Copy dạng: 123 (thường/Pro) hoặc 123 + 456 (Plus). Đảo số của Max 3D+ áp dụng khi đối chiếu vé, không đổi cách tạo bộ ở đây." disabled>📋 Copy dãy</button>
+                <button type="button" class="btn" id="btn-save" disabled>💾 Lưu chuỗi</button>
+            </div>
+            <div class="detail-note">
+                Mỗi bộ nối Trăm → Chục → Đơn vị. Cần đủ bộ số của chế độ đang chọn để copy/lưu (Plus: đủ cả Bộ 1 và Bộ 2).
+                Đồng xuất hiện thống kê ở mode 📊 chỉ mô tả lịch sử: mỗi kỳ quay độc lập, không làm tăng cơ hội kỳ sau.
+            </div>
+        </div>
+
+        <div id="detail-stats" style="display:none">
+            <div class="detail-badge">Thống kê đồng xuất hiện</div>
+            <div class="detail-title" id="stats-title">Chưa có dữ liệu</div>
+            <div class="detail-meta" id="stats-detail-meta"></div>
+            <div class="pair-list" id="pair-list"></div>
+            <div class="sub-label" style="color:#5ce1e6">Chữ số Hàng trăm về nhiều</div>
+            <div class="rank-chips" id="pos-top-0"></div>
+            <div class="sub-label" style="color:#f6c959">Chữ số Hàng chục về nhiều</div>
+            <div class="rank-chips" id="pos-top-1"></div>
+            <div class="sub-label" style="color:#e879f9">Chữ số Hàng đơn vị về nhiều</div>
+            <div class="rank-chips" id="pos-top-2"></div>
+            <div class="empty-note" id="stats-empty" style="display:none"></div>
+            <div class="detail-note">
+                Màu cạnh: cyan (cùng xuất hiện ít) → vàng → cam đỏ (nhiều). Click một cặp để nhấp nháy cặp đó trên cầu.
+                Chỉ vẽ cạnh giữa các vòng khác nhau. Thống kê chỉ mang tính mô tả lịch sử, không dự đoán kết quả kỳ tiếp theo.
+            </div>
+        </div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <!-- Thanh điều khiển -->
+    <div class="control-bar">
+        <button type="button" id="btn-random" class="primary" title="Sinh ngẫu nhiên đủ bộ số của chế độ đang chọn">🎲 Vé ngẫu nhiên</button>
+        <button type="button" id="btn-reset-cam">⟲ Đặt lại góc nhìn</button>
+        <button type="button" id="btn-autorotate">🔄 Tự xoay: BẬT</button>
+    </div>
+
+    <script>
+        'use strict';
+        // ===== Hằng số Max 3D: 3 vị trí chữ số (khớp lotttery_draw_max_3d.html:258-265) =====
+        const POS_LABELS = ['Trăm', 'Chục', 'Đơn vị'];
+        const POS_COLORS = [0x5ce1e6, 0xf6c959, 0xe879f9];
+        const RING_RADII = [30, 21, 12];
+        const RING_TILT = Math.PI / 2.4;
+        const DRAWS_KEY = 'max3d_draws_v1';       // mô phỏng: [{id,time,mode,nums:[20 chuỗi]}] — đọc, không ghi ở màn này
+        const IMPORT_KEY = 'max3d_link_draws_v1'; // tự nhập ở màn này: [{nums:["123",...]}]
+        const LINKS_KEY = 'max3d_links_v1';       // chuỗi đã lưu của màn này
+        const REAL_URL = 'data/results.json';     // {vietlott:{max3d:[{ky,date,result}], max3d_pro:[...]}}
+        const MAX_EDGE_DRAWN = 120, MAX_SAVED = 50;
+        const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+
+        const pad = (n) => String(n).padStart(2, '0');
+        const $ = (id) => document.getElementById(id);
+        const shuffle = (arr) => {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        };
+
+        // ===== Trạng thái =====
+        const state = {
+            mode: 'manual',             // UI: 'manual' | 'stats'
+            gameMode: 'max3d',          // 'max3d' | 'max3dplus' | 'max3dpro'
+            setsDigits: [[null, null, null]], // mỗi bộ: [trăm, chục, đơn vị] (null = chưa chọn)
+            activeSet: 0,
+            closeLoop: false,
+            autoRotate: true,
+            savedLinks: loadSavedLinks(),
+            stats: {
+                source: 'sim',          // 'sim' | 'real'
+                draws: [],              // kỳ chuẩn hóa [{nums:["123",...], src, label?}]
+                loaded: 0,
+                windowCount: 0,
+                edgesAll: [],           // [{pa,da,pb,db,freq}] cặp liên-vị trí
+                edgesDrawn: [],
+                edgesFiltered: 0,
+                posFreq: [[0,0,0,0,0,0,0,0,0,0], [0,0,0,0,0,0,0,0,0,0], [0,0,0,0,0,0,0,0,0,0]],
+                maxFreq: 0,
+                minFreq: 2,
+                realCache: null,
+                realError: ''
+            },
+            flashPair: null,            // [pa,da,pb,db]
+            flashUntil: 0
+        };
+
+        const requiredSets = () => state.gameMode === 'max3dplus' ? 2 : 1;
+        const isCompleteTicket = () =>
+            state.setsDigits.length === requiredSets() &&
+            state.setsDigits.every((s) => s.every((d) => d !== null));
+        const ticketText = () => state.setsDigits.map((s) => s.map((d) => d === null ? '–' : String(d)).join('')).join(' + ');
+
+        function flashMsg(text, ok) {
+            const m = $('manual-msg');
+            m.className = 'msg ' + (ok ? 'ok' : 'err');
+            m.textContent = text || '';
+        }
+        function flashStatsMsg(text, ok) {
+            const m = $('stats-msg');
+            m.className = 'msg ' + (ok ? 'ok' : 'err');
+            m.textContent = text || '';
+        }
+
+        // ===== Lưu trữ chuỗi đã tạo =====
+        const GAME_MODES = ['max3d', 'max3dplus', 'max3dpro'];
+        function validSetsForMode(mode, sets) {
+            const need = mode === 'max3dplus' ? 2 : 1;
+            return GAME_MODES.includes(mode) && Array.isArray(sets) && sets.length === need &&
+                sets.every((s) => Array.isArray(s) && s.length === 3 &&
+                    s.every((d) => Number.isInteger(d) && d >= 0 && d <= 9));
+        }
+        function loadSavedLinks() {
+            try {
+                const v = JSON.parse(localStorage.getItem(LINKS_KEY));
+                if (!Array.isArray(v)) return [];
+                return v.filter((it) => it && validSetsForMode(it.mode, it.sets))
+                    .map((it) => ({
+                        id: String(it.id || (Date.now() + Math.random())),
+                        createdAt: it.createdAt || '',
+                        mode: it.mode,
+                        sets: it.sets.map((s) => [...s]),
+                        closeLoop: !!it.closeLoop
+                    }))
+                    .slice(-MAX_SAVED);
+            } catch (e) { return []; }
+        }
+        function persistSavedLinks() {
+            try { localStorage.setItem(LINKS_KEY, JSON.stringify(state.savedLinks.slice(-MAX_SAVED))); }
+            catch (e) { /* bộ nhớ đầy/bị chặn: vẫn chạy bình thường */ }
+        }
+
+        // ===== Three.js: 3 vòng chữ số theo vị trí =====
+        const container = $('canvas-container');
+        let threeReady = false;
+        let scene, camera, renderer, sphereGroup, ringsGroup, stars;
+        let chainLines = null, chain2Lines = null, statsLines = null, flashLines = null;
+        const digitNodes = [[], [], []];  // digitNodes[vị trí][chữ số 0..9]
+        const allDigitNodes = [];
+        const spriteList = [];
+        const POS_HEX = ['#5ce1e6', '#f6c959', '#e879f9'];
+        const digitTex = POS_HEX.map(() => ({ normal: [], sel1: [], sel2: [], linked: [] }));
+
+        // Camera tự làm như dream-book.html:1840-1914
+        const CAM_HOME = { rotY: 0.4, rotX: 0.25, zoom: 78 };
+        let isDragging = false, prevX = 0, prevY = 0;
+        let targetRotY = CAM_HOME.rotY, targetRotX = CAM_HOME.rotX, targetZoom = CAM_HOME.zoom;
+        let currentRotY = CAM_HOME.rotY, currentRotX = CAM_HOME.rotX, currentZoom = CAM_HOME.zoom;
+        let downX = 0, downY = 0, movedDist = 0;
+        let raycaster = null, pointerNDC = null;
+
+        function createDigitTexture(digit, pos, variant) {
+            const c = document.createElement('canvas');
+            c.width = 128; c.height = 128;
+            const ctx = c.getContext('2d');
+            ctx.beginPath();
+            ctx.arc(64, 64, 58, 0, Math.PI * 2);
+            if (variant === 'sel1') { ctx.fillStyle = '#f6c959'; }
+            else if (variant === 'sel2') { ctx.fillStyle = '#059669'; }
+            else if (variant === 'linked') { ctx.fillStyle = '#d94f30'; }
+            else { ctx.fillStyle = 'rgba(20, 18, 38, 0.88)'; }
+            ctx.fill();
+            ctx.lineWidth = variant === 'normal' ? 4 : 8;
+            ctx.strokeStyle = variant === 'sel1' || variant === 'sel2' ? '#ffffff'
+                : variant === 'linked' ? '#ffd166' : POS_HEX[pos];
+            ctx.stroke();
+            ctx.fillStyle = variant === 'sel1' ? '#0d0b18'
+                : variant === 'sel2' || variant === 'linked' ? '#ffffff' : POS_HEX[pos];
+            ctx.font = 'bold 56px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(digit), 64, 68);
+            return new THREE.CanvasTexture(c);
+        }
+
+        function disposeLines(obj) {
+            if (!obj) return;
+            sphereGroup.remove(obj);
+            obj.geometry.dispose();
+            obj.material.dispose();
+        }
+
+        function initThree() {
+            if (typeof THREE === 'undefined') {
+                container.innerHTML = '<div class="no-webgl">Không tải được Three.js từ CDN (cần mạng để mở màn 3D). '
+                    + 'Lưới chọn số bên trái vẫn dùng được để tạo chuỗi.</div>';
+                return;
+            }
+            threeReady = true;
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x06050e, 0.007);
+            camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 1000);
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+            const light1 = new THREE.PointLight(0xf6c959, 2.5, 160);
+            light1.position.set(25, 30, 25);
+            scene.add(light1);
+            const light2 = new THREE.PointLight(0x5ce1e6, 2.2, 160);
+            light2.position.set(-25, -25, -25);
+            scene.add(light2);
+
+            sphereGroup = new THREE.Group();
+            scene.add(sphereGroup);
+
+            for (let pos = 0; pos < 3; pos++) {
+                for (let d = 0; d < 10; d++) {
+                    digitTex[pos].normal.push(createDigitTexture(d, pos, 'normal'));
+                    digitTex[pos].sel1.push(createDigitTexture(d, pos, 'sel1'));
+                    digitTex[pos].sel2.push(createDigitTexture(d, pos, 'sel2'));
+                    digitTex[pos].linked.push(createDigitTexture(d, pos, 'linked'));
+                }
+            }
+
+            // 3 vòng đồng tâm nghiêng: Trăm ngoài cùng, Đơn vị trong cùng
+            ringsGroup = new THREE.Group();
+            ringsGroup.rotation.x = RING_TILT;
+            sphereGroup.add(ringsGroup);
+            const tiltMatrix = new THREE.Matrix4().makeRotationX(RING_TILT);
+            const ringOffsets = [0, Math.PI / 10, (2 * Math.PI) / 10];
+            for (let pos = 0; pos < 3; pos++) {
+                const R = RING_RADII[pos];
+                const torus = new THREE.Mesh(
+                    new THREE.TorusGeometry(R, 0.08, 16, 128),
+                    new THREE.MeshBasicMaterial({ color: POS_COLORS[pos], transparent: true, opacity: 0.35 }));
+                ringsGroup.add(torus);
+                for (let d = 0; d < 10; d++) {
+                    const a = ringOffsets[pos] + (d / 10) * Math.PI * 2;
+                    const local = new THREE.Vector3(R * Math.cos(a), R * Math.sin(a), 0);
+                    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: digitTex[pos].normal[d], transparent: true }));
+                    sprite.position.copy(local);
+                    sprite.scale.set(2.2, 2.2, 1);
+                    sprite.userData = { pos, digit: d };
+                    ringsGroup.add(sprite);
+                    spriteList.push(sprite);
+                    const node = {
+                        pos, digit: d, sprite, state: 'normal', pulseBase: 2.2,
+                        texSet: digitTex[pos],
+                        basePos: local.clone().applyMatrix4(tiltMatrix)
+                    };
+                    digitNodes[pos][d] = node;
+                    allDigitNodes.push(node);
+                }
+            }
+
+            const starCount = 1500;
+            const starPos = new Float32Array(starCount * 3);
+            for (let i = 0; i < starCount * 3; i++) starPos[i] = (Math.random() - 0.5) * 280;
+            const starGeo = new THREE.BufferGeometry();
+            starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+            stars = new THREE.Points(starGeo, new THREE.PointsMaterial({
+                color: 0xffffff, size: 0.35, transparent: true, opacity: 0.6
+            }));
+            scene.add(stars);
+
+            raycaster = new THREE.Raycaster();
+            pointerNDC = new THREE.Vector2();
+            attachPointerControls(renderer.domElement);
+            requestAnimationFrame(animate);
+        }
+
+        function setNodeState(node, st) {
+            if (node.state !== st) {
+                node.state = st;
+                node.sprite.material.map = node.texSet[st][node.digit];
+                node.sprite.material.needsUpdate = true;
+            }
+        }
+
+        // ===== Mode Chọn tay: nối Trăm → Chục → Đơn vị cho từng bộ =====
+        function drawChain() {
+            if (!threeReady) return;
+            disposeLines(chainLines); chainLines = null;
+            disposeLines(chain2Lines); chain2Lines = null;
+            const colors = [0xf6c959, 0x10b981];
+            state.setsDigits.forEach((set, si) => {
+                const nodes = [];
+                for (let pos = 0; pos < 3; pos++) {
+                    if (set[pos] !== null) nodes.push(digitNodes[pos][set[pos]]);
+                }
+                if (nodes.length < 2) return;
+                const points = [];
+                for (let i = 0; i < nodes.length - 1; i++) points.push(nodes[i].basePos, nodes[i + 1].basePos);
+                const setComplete = set.every((d) => d !== null);
+                if (state.closeLoop && setComplete) {
+                    points.push(nodes[nodes.length - 1].basePos, nodes[0].basePos);
+                }
+                const lines = new THREE.LineSegments(
+                    new THREE.BufferGeometry().setFromPoints(points),
+                    new THREE.LineBasicMaterial({ color: colors[si], transparent: true, opacity: 0.9 }));
+                sphereGroup.add(lines);
+                if (si === 0) chainLines = lines; else chain2Lines = lines;
+            });
+        }
+
+        function applyManualToSphere() {
+            if (!threeReady) return;
+            disposeLines(statsLines); statsLines = null;
+            disposeLines(flashLines); flashLines = null;
+            allDigitNodes.forEach((node) => {
+                const inSet0 = state.setsDigits[0] && state.setsDigits[0][node.pos] === node.digit;
+                const inSet1 = state.setsDigits.length > 1 && state.setsDigits[1][node.pos] === node.digit;
+                if (inSet0) {
+                    node.pulseBase = 3.4;
+                    setNodeState(node, 'sel1');
+                } else if (inSet1) {
+                    node.pulseBase = 3.4;
+                    setNodeState(node, 'sel2');
+                } else {
+                    node.pulseBase = 2.2;
+                    setNodeState(node, 'normal');
+                }
+            });
+            drawChain();
+        }
+
+        // ===== Mode Thống kê: cạnh đồng xuất hiện =====
+        function freqColor(freq, minF, maxF) {
+            // cyan -> vàng -> cam đỏ theo tần suất tương đối (linewidth không dùng được trên WebGL)
+            const t = maxF === minF ? 0.5 : (freq - minF) / (maxF - minF);
+            const c1 = [0.36, 0.88, 0.90], c2 = [0.96, 0.79, 0.35], c3 = [0.93, 0.35, 0.18];
+            const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+            return t < 0.5 ? mix(c1, c2, t * 2) : mix(c2, c3, (t - 0.5) * 2);
+        }
+
+        function drawStatsEdges() {
+            if (!threeReady) return;
+            disposeLines(statsLines); statsLines = null;
+            const edges = state.stats.edgesDrawn;
+            if (!edges.length) return;
+            const freqs = edges.map((e) => e.freq);
+            const minF = Math.min(...freqs), maxF = Math.max(...freqs);
+            const pos = [], col = [];
+            edges.forEach((e) => {
+                const p1 = digitNodes[e.pa][e.da].basePos, p2 = digitNodes[e.pb][e.db].basePos;
+                pos.push(p1.x, p1.y, p1.z, p2.x, p2.y, p2.z);
+                const c = freqColor(e.freq, minF, maxF);
+                col.push(c[0], c[1], c[2], c[0], c[1], c[2]);
+            });
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+            geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+            statsLines = new THREE.LineSegments(geo,
+                new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.85 }));
+            sphereGroup.add(statsLines);
+        }
+
+        function drawFlashEdge() {
+            if (!threeReady) return;
+            disposeLines(flashLines); flashLines = null;
+            if (!state.flashPair) return;
+            const [pa, da, pb, db] = state.flashPair;
+            flashLines = new THREE.LineSegments(
+                new THREE.BufferGeometry().setFromPoints(
+                    [digitNodes[pa][da].basePos, digitNodes[pb][db].basePos]),
+                new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95 }));
+            sphereGroup.add(flashLines);
+        }
+
+        function applyStatsToSphere() {
+            if (!threeReady) return;
+            disposeLines(chainLines); chainLines = null;
+            disposeLines(chain2Lines); chain2Lines = null;
+            const linked = new Set();
+            state.stats.edgesDrawn.forEach((e) => {
+                linked.add(e.pa + '-' + e.da); linked.add(e.pb + '-' + e.db);
+            });
+            const flashSet = state.flashPair
+                ? new Set([state.flashPair[0] + '-' + state.flashPair[1], state.flashPair[2] + '-' + state.flashPair[3]])
+                : null;
+            const posMax = [1, 1, 1].map((_, p) => Math.max(1, ...state.stats.posFreq[p]));
+            allDigitNodes.forEach((node) => {
+                const key = node.pos + '-' + node.digit;
+                if (flashSet && flashSet.has(key)) {
+                    node.pulseBase = 4.6;
+                    setNodeState(node, 'sel1');
+                } else if (linked.has(key)) {
+                    node.pulseBase = 2.4 + (state.stats.posFreq[node.pos][node.digit] / posMax[node.pos]) * 1.4;
+                    setNodeState(node, 'linked');
+                } else {
+                    node.pulseBase = 2.2;
+                    setNodeState(node, 'normal');
+                }
+            });
+            drawStatsEdges();
+            drawFlashEdge();
+        }
+
+        function applyModeToSphere() {
+            if (state.mode === 'manual') applyManualToSphere();
+            else applyStatsToSphere();
+        }
+
+        // ===== Tương tác chuột/cảm ứng: kéo xoay + click chọn (phân biệt bằng ngưỡng 6px) =====
+        function attachPointerControls(el) {
+            el.addEventListener('pointerdown', (e) => {
+                isDragging = true;
+                movedDist = 0;
+                downX = prevX = e.clientX;
+                downY = prevY = e.clientY;
+                el.setPointerCapture && e.pointerId !== undefined && el.setPointerCapture(e.pointerId);
+            });
+            el.addEventListener('pointermove', (e) => {
+                if (!isDragging) return;
+                const dx = e.clientX - prevX, dy = e.clientY - prevY;
+                prevX = e.clientX; prevY = e.clientY;
+                movedDist = Math.hypot(e.clientX - downX, e.clientY - downY);
+                targetRotY -= dx * 0.006;
+                targetRotX += dy * 0.006;
+                targetRotX = Math.max(-Math.PI / 2.2, Math.min(Math.PI / 2.2, targetRotX));
+            });
+            const endDrag = (e) => {
+                if (!isDragging) return;
+                isDragging = false;
+                if (movedDist < 6) pickSpriteAt(e.clientX, e.clientY);
+            };
+            el.addEventListener('pointerup', endDrag);
+            el.addEventListener('pointercancel', () => { isDragging = false; });
+            el.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                targetZoom += e.deltaY * 0.04;
+                targetZoom = Math.max(30, Math.min(130, targetZoom));
+            }, { passive: false });
+            window.addEventListener('resize', () => {
+                if (!threeReady) return;
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+
+        function pickSpriteAt(clientX, clientY) {
+            pointerNDC.x = (clientX / window.innerWidth) * 2 - 1;
+            pointerNDC.y = -(clientY / window.innerHeight) * 2 + 1;
+            raycaster.setFromCamera(pointerNDC, camera);
+            const hits = raycaster.intersectObjects(spriteList, false);
+            if (hits.length) toggleDigit(hits[0].object.userData.pos, hits[0].object.userData.digit);
+        }
+
+        let animTime = 0, lastTime = performance.now();
+        function animate(now) {
+            requestAnimationFrame(animate);
+            const dt = Math.min(0.05, (now - lastTime) * 0.001);
+            lastTime = now;
+            animTime += dt;
+            if (!isDragging && state.autoRotate) targetRotY += dt * 0.16;
+
+            if (state.flashPair && now > state.flashUntil) {
+                state.flashPair = null;
+                if (state.mode === 'stats') applyStatsToSphere();
+                else applyManualToSphere();
+            }
+
+            allDigitNodes.forEach((node) => {
+                if (node.state === 'sel1' || node.state === 'sel2') {
+                    const s = node.pulseBase + Math.sin(animTime * 5) * 0.45;
+                    node.sprite.scale.set(s, s, 1);
+                } else if (node.state === 'linked') {
+                    const s = node.pulseBase + Math.sin(animTime * 3.2) * 0.3;
+                    node.sprite.scale.set(s, s, 1);
+                } else {
+                    node.sprite.scale.set(2.2, 2.2, 1);
+                }
+            });
+            currentRotX += (targetRotX - currentRotX) * 0.08;
+            currentRotY += (targetRotY - currentRotY) * 0.08;
+            currentZoom += (targetZoom - currentZoom) * 0.08;
+            camera.position.set(
+                currentZoom * Math.sin(currentRotY) * Math.cos(currentRotX),
+                currentZoom * Math.sin(currentRotX),
+                currentZoom * Math.cos(currentRotY) * Math.cos(currentRotX));
+            camera.lookAt(0, 0, 0);
+            stars.rotation.y = animTime * 0.015;
+            renderer.render(scene, camera);
+        }
+
+        // ===== Mode Chọn tay: chọn chữ số theo hàng cho bộ đang chọn =====
+        function toggleDigit(pos, digit) {
+            const set = state.setsDigits[state.activeSet];
+            set[pos] = set[pos] === digit ? null : digit;
+            flashMsg('', true);
+            renderAll();
+        }
+
+        function renderGrid() {
+            for (let pos = 0; pos < 3; pos++) {
+                const board = $('board-pos' + pos);
+                board.innerHTML = '';
+                for (let d = 0; d < 10; d++) {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    const inSet0 = state.setsDigits[0] && state.setsDigits[0][pos] === d;
+                    const inSet1 = state.setsDigits.length > 1 && state.setsDigits[1][pos] === d;
+                    b.className = 'cell' + (inSet0 ? ' sel1' : inSet1 ? ' sel2' : '');
+                    b.setAttribute('aria-pressed', (inSet0 || inSet1) ? 'true' : 'false');
+                    b.setAttribute('aria-label', POS_LABELS[pos] + ' ' + d);
+                    b.textContent = String(d);
+                    b.addEventListener('click', () => toggleDigit(pos, d));
+                    board.appendChild(b);
+                }
+            }
+            const counts = state.setsDigits
+                .map((s) => s.filter((d) => d !== null).length).join('/3 · Bộ 2: ');
+            $('selCount').textContent = (state.setsDigits.length > 1 ? 'Bộ 1: ' : '') + counts + '/3';
+        }
+
+        function renderManualDetail() {
+            const complete = isCompleteTicket();
+            $('detail-title').textContent = complete ? 'Bộ số hoàn chỉnh' : 'Chưa đủ bộ số';
+            let html = '';
+            state.setsDigits.forEach((set, si) => {
+                if (state.setsDigits.length > 1) {
+                    html += '<div class="sub-label" style="width:100%;margin:2px 0">Bộ ' + (si + 1) + '</div>';
+                }
+                set.forEach((d) => {
+                    html += d === null
+                        ? '<div class="ball-badge empty">–</div>'
+                        : '<div class="ball-badge' + (si === 1 ? ' set2' : '') + '">' + d + '</div>';
+                });
+            });
+            $('detail-balls').innerHTML = html;
+            const anyChosen = state.setsDigits.some((s) => s.some((d) => d !== null));
+            if (!anyChosen) {
+                $('detail-chain').textContent = 'Click chữ số trên 3 vòng hoặc lưới để bắt đầu bộ số.';
+            } else {
+                let text = ticketText();
+                if (state.closeLoop && complete) text += '  (khép vòng từng bộ)';
+                if (!complete) text += '  •  Cần đủ ' + (requiredSets() > 1 ? 'cả Bộ 1 và Bộ 2' : '3 hàng Trăm · Chục · Đơn vị') + '.';
+                $('detail-chain').textContent = text;
+            }
+            $('btn-copy').disabled = !complete;
+            $('btn-save').disabled = !complete;
+            const anyReal = anyChosen;
+            $('btn-undo').disabled = !anyReal;
+            $('btn-clear').disabled = !anyReal;
+        }
+
+        function setGameMode(m) {
+            const prevSet1 = state.setsDigits[0] ? [...state.setsDigits[0]] : [null, null, null];
+            state.gameMode = m;
+            state.setsDigits = m === 'max3dplus'
+                ? [prevSet1, [null, null, null]]
+                : [prevSet1];
+            state.activeSet = 0;
+            $('game-mode-sel').value = m;
+            $('set-tabs').style.display = m === 'max3dplus' ? '' : 'none';
+            $('set-tab-0').classList.toggle('active', state.activeSet === 0);
+            $('set-tab-1').classList.toggle('active', state.activeSet === 1);
+        }
+
+        function renderSavedList() {
+            $('saved-count').textContent = state.savedLinks.length;
+            const list = $('saved-list');
+            if (!state.savedLinks.length) {
+                list.innerHTML = '<div class="empty-note">Chưa lưu chuỗi nào. Tạo chuỗi ở mode Chọn tay rồi bấm “Lưu chuỗi”.</div>';
+                return;
+            }
+            list.innerHTML = '';
+            [...state.savedLinks].reverse().forEach((link) => {
+                const row = document.createElement('div');
+                row.className = 'saved-item';
+                const modeName = link.mode === 'max3dplus' ? 'Plus' : link.mode === 'max3dpro' ? 'Pro' : 'Max 3D';
+                const chain = '[' + modeName + '] ' + link.sets.map((s) => s.join('')).join(' + ')
+                    + (link.closeLoop ? ' (khép vòng)' : '');
+                const nums = document.createElement('span');
+                nums.className = 'saved-nums';
+                nums.textContent = chain;
+                nums.title = link.createdAt ? new Date(link.createdAt).toLocaleString('vi-VN') : '';
+                const actions = document.createElement('span');
+                actions.className = 'saved-actions';
+                const btnLoad = document.createElement('button');
+                btnLoad.type = 'button'; btnLoad.textContent = 'Tải';
+                btnLoad.addEventListener('click', () => {
+                    setGameMode(link.mode);
+                    state.setsDigits = link.sets.map((s) => [...s]);
+                    state.activeSet = 0;
+                    state.closeLoop = !!link.closeLoop;
+                    $('close-loop').checked = state.closeLoop;
+                    setMode('manual');
+                    flashMsg('Đã tải chuỗi: ' + link.sets.map((s) => s.join('')).join(' + '), true);
+                });
+                const btnDel = document.createElement('button');
+                btnDel.type = 'button'; btnDel.textContent = 'Xóa';
+                btnDel.addEventListener('click', () => {
+                    state.savedLinks = state.savedLinks.filter((l) => l.id !== link.id);
+                    persistSavedLinks();
+                    renderSavedList();
+                });
+                actions.appendChild(btnLoad);
+                actions.appendChild(btnDel);
+                row.appendChild(nums);
+                row.appendChild(actions);
+                list.appendChild(row);
+            });
+        }
+
+        async function copyChain() {
+            const text = ticketText();
+            try {
+                await navigator.clipboard.writeText(text);
+                flashMsg('Đã copy dãy: ' + text, true);
+            } catch (e) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                let ok = false;
+                try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+                document.body.removeChild(ta);
+                flashMsg(ok ? 'Đã copy dãy: ' + text : 'Không copy tự động được. Dãy của bạn: ' + text, ok);
+            }
+        }
+
+        // ===== Mode Thống kê: đọc lịch sử & đếm đồng xuất hiện =====
+        function cleanNums(arr) {
+            if (!Array.isArray(arr)) return [];
+            return arr.map((n) => String(n).trim()).filter((s) => /^\d{3}$/.test(s));
+        }
+
+        function loadOwnImportedDraws() {
+            try {
+                const v = JSON.parse(localStorage.getItem(IMPORT_KEY));
+                if (!Array.isArray(v)) return [];
+                return v.map((d) => {
+                    const nums = cleanNums(d && d.nums);
+                    return nums.length >= 1 ? { nums, src: 'lo-import' } : null;
+                }).filter(Boolean);
+            } catch (e) { return []; }
+        }
+
+        function persistOwnImportedDraws(list) {
+            try { localStorage.setItem(IMPORT_KEY, JSON.stringify(list)); return true; }
+            catch (e) { return false; }
+        }
+
+        // Nhánh Mô phỏng: kỳ đủ 20 lượt từ file cũ (gộp mọi chế độ) + kỳ tự nhập ở cuối
+        function loadSimDraws() {
+            let raw = [];
+            try {
+                const v = JSON.parse(localStorage.getItem(DRAWS_KEY));
+                if (Array.isArray(v)) raw = v;
+            } catch (e) { raw = []; }
+            const sim = [];
+            raw.forEach((d) => {
+                const nums = cleanNums(d && d.nums);
+                if (nums.length >= 1) sim.push({ nums, src: 'sim', label: (d && d.mode) || '' });
+            });
+            return [...sim, ...loadOwnImportedDraws()];
+        }
+
+        function parseImportLines(text) {
+            const ok = [], bad = [];
+            String(text).split(/\r?\n/).forEach((line) => {
+                const s = line.trim();
+                if (!s) return;
+                const tokens = s.match(/\d+/g) || [];
+                if (tokens.length >= 1 && tokens.every((t) => t.length === 3)) ok.push(tokens);
+                else bad.push(s);
+            });
+            return { ok, bad };
+        }
+
+        function importFromTextarea(text) {
+            const parsed = parseImportLines(text);
+            const seen = new Set(loadSimDraws().map((d) => [...d.nums].sort().join('-')));
+            const own = loadOwnImportedDraws().map((d) => ({ nums: d.nums }));
+            const added = [];
+            let dup = 0;
+            parsed.ok.forEach((nums) => {
+                const key = [...nums].sort().join('-');
+                if (seen.has(key)) { dup++; return; }
+                seen.add(key);
+                added.push({ nums });
+            });
+            const persisted = added.length ? persistOwnImportedDraws([...own, ...added]) : true;
+            return { added: added.length, dup, bad: parsed.bad.length, persisted };
+        }
+
+        function clearOwnImportedDraws() {
+            const own = loadOwnImportedDraws();
+            if (own.length) persistOwnImportedDraws([]);
+            return own.length;
+        }
+
+        // Nhánh Kết quả thật: vietlott.max3d (thường/Plus) và max3d_pro (Pro) trong data/results.json
+        async function fetchRealDraws(force) {
+            const st = state.stats;
+            if (st.realCache && !force) return st.realCache;
+            try {
+                const resp = await fetch(REAL_URL + '?t=' + Date.now(), { cache: 'no-store' });
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                const json = await resp.json();
+                // Cấu trúc thật: vietlott[ngày][max3d|max3d_pro] = [{ky, date, result:{...}}]
+                const viet = json && json.vietlott && typeof json.vietlott === 'object' ? json.vietlott : {};
+                const cache = { max3d: [], max3d_pro: [] };
+                Object.keys(viet).sort().forEach((dateKey) => {
+                    const day = viet[dateKey];
+                    if (!day || typeof day !== 'object') return;
+                    ['max3d', 'max3d_pro'].forEach((key) => {
+                        const arr = Array.isArray(day[key]) ? day[key] : [];
+                        arr.forEach((rec) => {
+                            const all = [];
+                            const result = rec && rec.result && typeof rec.result === 'object' ? rec.result : {};
+                            Object.values(result).forEach((v) => { if (Array.isArray(v)) all.push(...v); });
+                            const nums = cleanNums(all);
+                            if (nums.length >= 1) {
+                                cache[key].push({
+                                    nums, src: 'real',
+                                    date: String((rec && rec.date) || dateKey),
+                                    label: ((rec && rec.ky) || '') + ' ' + ((rec && rec.date) || dateKey)
+                                });
+                            }
+                        });
+                    });
+                });
+                ['max3d', 'max3d_pro'].forEach((key) => {
+                    cache[key].sort((a, b) => (a.date + a.label).localeCompare(b.date + b.label));
+                });
+                st.realCache = cache;
+                st.realError = '';
+            } catch (e) {
+                st.realCache = { max3d: [], max3d_pro: [] };
+                st.realError = String((e && e.message) || e);
+            }
+            return st.realCache;
+        }
+
+        function activeDraws() {
+            const st = state.stats;
+            if (st.source === 'real') {
+                const key = state.gameMode === 'max3dpro' ? 'max3d_pro' : 'max3d';
+                return st.realCache ? (st.realCache[key] || []) : [];
+            }
+            return loadSimDraws();
+        }
+
+        async function computeStats() {
+            const st = state.stats;
+            if (st.source === 'real' && !st.realCache) await fetchRealDraws(false);
+            st.draws = activeDraws();
+            st.loaded = st.draws.length;
+            const winVal = $('win-sel').value;
+            const windowDraws = winVal === 'all' ? st.draws : st.draws.slice(-Number(winVal));
+            st.windowCount = windowDraws.length;
+
+            // Tần suất chữ số theo từng hàng + cặp liên-vị trí trong cùng một số
+            st.posFreq = [[0,0,0,0,0,0,0,0,0,0], [0,0,0,0,0,0,0,0,0,0], [0,0,0,0,0,0,0,0,0,0]];
+            const pairMap = new Map();
+            const POS_PAIRS = [[0, 1], [0, 2], [1, 2]];
+            windowDraws.forEach((d) => {
+                d.nums.forEach((num) => {
+                    const digs = [Number(num[0]), Number(num[1]), Number(num[2])];
+                    for (let p = 0; p < 3; p++) st.posFreq[p][digs[p]]++;
+                    POS_PAIRS.forEach(([pa, pb]) => {
+                        const key = pa + '' + digs[pa] + '-' + pb + '' + digs[pb];
+                        const cur = pairMap.get(key);
+                        if (cur) cur.freq++;
+                        else pairMap.set(key, { pa, da: digs[pa], pb, db: digs[pb], freq: 1 });
+                    });
+                });
+            });
+            st.edgesAll = [...pairMap.values()];
+            st.edgesAll.sort((x, y) => y.freq - x.freq || x.pa - y.pa || x.pb - y.pb || x.da - y.da || x.db - y.db);
+            st.maxFreq = st.edgesAll.length ? st.edgesAll[0].freq : 0;
+
+            // Chuẩn hóa slider theo dữ liệu
+            const range = $('freq-range');
+            range.max = Math.max(1, st.maxFreq);
+            range.min = 1;
+            if (st.minFreq > Number(range.max)) st.minFreq = Number(range.max);
+            if (st.minFreq < 1) st.minFreq = 1;
+            range.value = st.minFreq;
+            $('freq-value').textContent = st.minFreq;
+
+            applyStatsFilter();
+        }
+
+        function applyStatsFilter() {
+            const st = state.stats;
+            const filtered = st.edgesAll.filter((e) => e.freq >= st.minFreq);
+            st.edgesFiltered = filtered.length;
+            st.edgesDrawn = filtered.slice(0, MAX_EDGE_DRAWN);
+            state.flashPair = null;
+            renderStatsMeta();
+            renderStatsDetail();
+            if (state.mode === 'stats') applyStatsToSphere();
+        }
+
+        function sourceLabel() {
+            const st = state.stats;
+            if (st.source !== 'real') return 'Mô phỏng';
+            return 'Kết quả thật • ' + (state.gameMode === 'max3dpro' ? 'Max 3D Pro' : 'Max 3D/Plus');
+        }
+
+        function renderStatsMeta() {
+            const st = state.stats;
+            const winLabel = $('win-sel').selectedOptions[0].textContent;
+            if (st.loaded === 0) {
+                $('stats-meta').textContent = (st.source === 'real' && st.realError)
+                    ? 'Không tải được data/results.json (' + st.realError + '). Hãy mở màn này qua một static server cùng thư mục chứa file dữ liệu.'
+                    : 'Chưa có kỳ nào ở nguồn ' + sourceLabel() + '.';
+                return;
+            }
+            $('stats-meta').textContent =
+                'Đã đọc ' + st.loaded + ' kỳ [' + sourceLabel() + '] • Cửa sổ: ' + winLabel + ' (' + st.windowCount + ' kỳ) • '
+                + 'Đang vẽ ' + st.edgesDrawn.length + ' cạnh'
+                + (st.edgesFiltered > MAX_EDGE_DRAWN ? ' (cắt từ ' + st.edgesFiltered + ' cạnh đạt ngưỡng — tăng ngưỡng để lọc bớt)' : '')
+                + ' với ngưỡng ≥ ' + st.minFreq + ' lần.';
+        }
+
+        function renderStatsDetail() {
+            const st = state.stats;
+            const hasData = st.loaded > 0;
+            const emptyEl = $('stats-empty');
+            emptyEl.style.display = hasData ? 'none' : 'block';
+            if (!hasData) {
+                emptyEl.innerHTML = st.source === 'real'
+                    ? 'Chưa đọc được kết quả thật nào. Hãy mở màn này qua static server (vd <code>python -m http.server</code> trong thư mục warehouse-3d) để tải được <code>data/results.json</code>, rồi bấm “🔄 Đọc lại dữ liệu”.'
+                    : 'Chưa có kỳ mô phỏng nào. Hãy mở <a href="lotttery_draw_max_3d.html">lotttery_draw_max_3d.html</a> (cùng origin, vd qua static server), quay đủ 20 lượt để lưu kỳ, hoặc nạp trực tiếp tại textarea ở panel Thống kê bên trái.';
+            }
+            $('stats-title').textContent = hasData
+                ? (st.edgesFiltered ? st.edgesFiltered + ' cặp liên-vị trí' : 'Không cặp nào đạt ngưỡng')
+                : 'Chưa có dữ liệu';
+            $('stats-detail-meta').textContent = hasData
+                ? 'Top cặp chữ số liên-vị trí đồng xuất hiện trong cửa sổ kỳ đã chọn (click để nhấp nháy trên cầu):'
+                : '';
+            const list = $('pair-list');
+            list.innerHTML = '';
+            if (hasData && st.edgesFiltered === 0) {
+                list.innerHTML = '<div class="empty-note">Không cặp liên-vị trí nào xuất hiện ≥ ' + st.minFreq + ' lần. Hãy giảm ngưỡng.</div>';
+            }
+            st.edgesAll.filter((e) => e.freq >= st.minFreq).slice(0, 15).forEach((e) => {
+                const row = document.createElement('div');
+                row.className = 'pair-item';
+                row.innerHTML = '<span class="pair-nums">' + POS_LABELS[e.pa] + ' ' + e.da + ' — ' + POS_LABELS[e.pb] + ' ' + e.db + '</span>'
+                    + '<span class="pair-freq">×' + e.freq + '</span>';
+                row.addEventListener('click', () => {
+                    state.flashPair = [e.pa, e.da, e.pb, e.db];
+                    state.flashUntil = performance.now() + 1800;
+                    if (state.mode === 'stats') applyStatsToSphere();
+                });
+                list.appendChild(row);
+            });
+
+            // Top chữ số theo từng hàng trong cửa sổ hiện tại
+            for (let p = 0; p < 3; p++) {
+                const ranked = Array.from({ length: 10 }, (_, d) => d)
+                    .sort((a, b) => st.posFreq[p][b] - st.posFreq[p][a] || a - b);
+                $('pos-top-' + p).innerHTML = hasData
+                    ? ranked.slice(0, 5).map((d) => '<span class="rank-chip">' + POS_LABELS[p] + ' ' + d + ' <small>×' + st.posFreq[p][d] + '</small></span>').join('')
+                    : '<span class="empty-note">Chưa có dữ liệu</span>';
+            }
+        }
+
+        // ===== Chuyển mode & render tổng =====
+        function setMode(mode) {
+            state.mode = mode;
+            $('tab-manual').classList.toggle('active', mode === 'manual');
+            $('tab-stats').classList.toggle('active', mode === 'stats');
+            $('manual-controls').style.display = mode === 'manual' ? '' : 'none';
+            $('stats-controls').style.display = mode === 'stats' ? '' : 'none';
+            $('detail-manual').style.display = mode === 'manual' ? '' : 'none';
+            $('detail-stats').style.display = mode === 'stats' ? '' : 'none';
+            renderAll();
+        }
+
+        function renderAll() {
+            renderGrid();
+            renderManualDetail();
+            renderStatsMeta();
+            if (state.mode === 'stats') renderStatsDetail();
+            applyModeToSphere();
+        }
+
+        // ===== Gắn sự kiện UI =====
+        $('tab-manual').addEventListener('click', () => setMode('manual'));
+        $('tab-stats').addEventListener('click', () => setMode('stats'));
+        function syncSetTabs() {
+            $('set-tab-0').classList.toggle('active', state.activeSet === 0);
+            $('set-tab-1').classList.toggle('active', state.activeSet === 1);
+        }
+        $('btn-undo').addEventListener('click', () => {
+            const set = state.setsDigits[state.activeSet];
+            let cleared = false;
+            for (let p = 2; p >= 0; p--) {
+                if (set[p] !== null) { set[p] = null; cleared = true; break; }
+            }
+            if (!cleared && state.activeSet === 1) {
+                state.activeSet = 0;
+                syncSetTabs();
+                const s0 = state.setsDigits[0];
+                for (let p = 2; p >= 0; p--) if (s0[p] !== null) { s0[p] = null; break; }
+            }
+            flashMsg('', true);
+            renderAll();
+        });
+        $('btn-clear').addEventListener('click', () => {
+            state.setsDigits = requiredSets() === 2
+                ? [[null, null, null], [null, null, null]]
+                : [[null, null, null]];
+            state.activeSet = 0;
+            syncSetTabs();
+            flashMsg('', true);
+            renderAll();
+        });
+        $('close-loop').addEventListener('change', (e) => {
+            state.closeLoop = e.target.checked;
+            renderAll();
+        });
+        $('btn-copy').addEventListener('click', copyChain);
+        $('btn-save').addEventListener('click', () => {
+            if (!isCompleteTicket()) return;
+            state.savedLinks.push({
+                id: String(Date.now()) + Math.random(),
+                createdAt: new Date().toISOString(),
+                mode: state.gameMode,
+                sets: state.setsDigits.map((s) => [...s]),
+                closeLoop: state.closeLoop
+            });
+            state.savedLinks = state.savedLinks.slice(-MAX_SAVED);
+            persistSavedLinks();
+            renderSavedList();
+            flashMsg('Đã lưu chuỗi: ' + ticketText(), true);
+        });
+        $('btn-random').addEventListener('click', () => {
+            state.setsDigits = Array.from({ length: requiredSets() }, () =>
+                [0, 1, 2].map(() => Math.floor(Math.random() * 10)));
+            state.activeSet = 0;
+            syncSetTabs();
+            setMode('manual');
+            flashMsg('Đã sinh vé ngẫu nhiên: ' + ticketText() + '. Click chữ số để chỉnh lại.', true);
+        });
+        $('game-mode-sel').addEventListener('change', (e) => {
+            setGameMode(e.target.value);
+            computeStats().then(() => renderAll());
+            flashMsg('Đã chuyển chế độ (giữ nguyên Bộ 1 đang tạo).', true);
+        });
+        $('set-tab-0').addEventListener('click', () => { state.activeSet = 0; syncSetTabs(); renderAll(); });
+        $('set-tab-1').addEventListener('click', () => { state.activeSet = 1; syncSetTabs(); renderAll(); });
+        $('btn-reset-cam').addEventListener('click', () => {
+            targetRotY = CAM_HOME.rotY;
+            targetRotX = CAM_HOME.rotX;
+            targetZoom = CAM_HOME.zoom;
+        });
+        $('btn-autorotate').addEventListener('click', (e) => {
+            state.autoRotate = !state.autoRotate;
+            e.currentTarget.textContent = '🔄 Tự xoay: ' + (state.autoRotate ? 'BẬT' : 'TẮT');
+        });
+        $('win-sel').addEventListener('change', () => { computeStats().then(() => renderAll()); });
+        $('freq-range').addEventListener('input', (e) => {
+            state.stats.minFreq = Number(e.target.value);
+            $('freq-value').textContent = e.target.value;
+            applyStatsFilter();
+        });
+        $('btn-reload-stats').addEventListener('click', async () => {
+            const st = state.stats;
+            if (st.source === 'real') await fetchRealDraws(true);
+            await computeStats();
+            renderAll();
+            flashStatsMsg(st.loaded
+                ? 'Đã đọc lại ' + st.loaded + ' kỳ [' + sourceLabel() + '].'
+                : (st.source === 'real' && st.realError
+                    ? 'Không tải được data/results.json (' + st.realError + '). Hãy mở màn này qua static server cùng thư mục.'
+                    : 'Vẫn chưa có dữ liệu. Hãy quay đủ 20 lượt ở lotttery_draw_max_3d.html hoặc nạp tại ô dưới.'),
+                st.loaded > 0);
+        });
+
+        function refreshSourceUI() {
+            const src = state.stats.source;
+            $('import-block').style.display = src === 'sim' ? '' : 'none';
+            $('src-hint').innerHTML = src === 'real'
+                ? 'Đọc kết quả thật từ <code>data/results.json</code>: key <code>max3d</code> cho Max 3D/Plus, <code>max3d_pro</code> cho Pro; mỗi phần tử là 1 kỳ gồm mọi số trong trường <code>result</code>.'
+                : 'Đọc các kỳ đã quay đủ 20 lượt trong <code>lotttery_draw_max_3d.html</code> (key <code>max3d_draws_v1</code>, gộp mọi chế độ) và nối các cặp chữ số liên-vị trí <b>cùng xuất hiện trong một số</b>.';
+        }
+        $('src-sel').addEventListener('change', async (e) => {
+            state.stats.source = e.target.value;
+            refreshSourceUI();
+            await computeStats();
+            renderAll();
+            const st = state.stats;
+            flashStatsMsg(st.loaded
+                ? 'Nguồn ' + sourceLabel() + ': đã đọc ' + st.loaded + ' kỳ.'
+                : (st.source === 'real' && st.realError
+                    ? 'Không tải được data/results.json (' + st.realError + ').'
+                    : 'Nguồn ' + sourceLabel() + ': chưa có kỳ nào.'),
+                st.loaded > 0);
+        });
+        $('btn-import-add').addEventListener('click', () => {
+            const text = $('import-box').value;
+            if (!text.trim()) {
+                flashStatsMsg('Chưa có dòng nào để nạp thêm.', false);
+                return;
+            }
+            const r = importFromTextarea(text);
+            computeStats().then(() => renderAll());
+            const parts = ['Đã thêm ' + r.added + ' kỳ'];
+            if (r.dup) parts.push('bỏ qua ' + r.dup + ' dòng trùng');
+            if (r.bad) parts.push('bỏ qua ' + r.bad + ' dòng không hợp lệ');
+            if (!r.persisted) parts.push('nhưng không lưu được vào trình duyệt');
+            flashStatsMsg(parts.join(', ') + '.', r.added > 0);
+        });
+        $('btn-import-clear').addEventListener('click', () => {
+            const removed = clearOwnImportedDraws();
+            computeStats().then(() => renderAll());
+            flashStatsMsg(removed
+                ? 'Đã xóa ' + removed + ' kỳ tự nhập ở màn này (dữ liệu mô phỏng gốc vẫn giữ).'
+                : 'Không có kỳ tự nhập nào của màn này để xóa.',
+                removed > 0);
+        });
+
+        // ===== Khởi tạo =====
+        initThree();
+        refreshSourceUI();
+        computeStats();
+        renderSavedList();
+        renderAll();
+    </script>
+</body>
+
+</html>

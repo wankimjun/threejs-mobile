@@ -313,6 +313,42 @@
   const DISP_M = 8, DISP_S = 4;    // số lượng hiển thị nóng/lạnh
   const ALL_M = Array.from({ length: MAIN_N }, (_, i) => i + 1);
 
+  // ---------- Lưu trữ dùng chung với màn Liên Kết Lotto 5/35 3D ----------
+  // Key chung: lotto535_draws_v1 = {version:1, draws:[{main:[5], sp, src}]}
+  // src: 'session' (quay ở đây) | 'import' (nạp ở đây) | 'lo-import' (nạp từ màn liên kết)
+  const STORE_KEY = 'lotto535_draws_v1', MAX_STORED_DRAWS = 1000;
+  const VALID_SRC = ['session', 'import', 'lo-import'];
+
+  function sanitizeDrawEntry(d) {
+    if (!d || !Array.isArray(d.main)) return null;
+    const uniq = [...new Set(d.main.filter(n => Number.isInteger(n) && n >= 1 && n <= MAIN_N))];
+    if (uniq.length !== MAIN_PICK) return null;
+    if (!Number.isInteger(d.sp) || d.sp < 1 || d.sp > SP_N) return null;
+    return {
+      main: uniq.sort((a, b) => a - b),
+      sp: d.sp,
+      src: VALID_SRC.includes(d.src) ? d.src : 'import'
+    };
+  }
+
+  function loadSharedDraws() {
+    try {
+      const v = JSON.parse(localStorage.getItem(STORE_KEY));
+      const list = Array.isArray(v) ? v : (v && Array.isArray(v.draws) ? v.draws : []);
+      return list.map(sanitizeDrawEntry).filter(Boolean).slice(-MAX_STORED_DRAWS);
+    } catch (e) { return []; }
+  }
+
+  function persistSharedDraws() {
+    try {
+      const draws = [
+        ...importedDraws.map(d => ({ main: d.main, sp: d.sp, src: d.src || 'import' })),
+        ...sessionDraws.map(d => ({ main: d.main, sp: d.sp, src: 'session' }))
+      ].slice(-MAX_STORED_DRAWS);
+      localStorage.setItem(STORE_KEY, JSON.stringify({ version: 1, draws }));
+    } catch (e) { /* bộ nhớ đầy hoặc bị chặn: vẫn chạy bình thường */ }
+  }
+
   const TIERS = [
     { label: 'Giải Độc đắc', value: 'Tối thiểu 6 tỷ (tích lũy)' },
     { label: 'Giải Nhất', value: '10.000.000 đ' },
@@ -843,6 +879,7 @@
     $('status').innerHTML = 'Kết quả: <b>' + sorted.map(pad).join(' - ') + '</b> · Đặc biệt: <b>' + pad(spNum) + '</b>';
 
     sessionDraws.push({ main: sorted, sp: spNum });
+    persistSharedDraws();
     addHistory();
     renderFinalChips();
     showVerdict();
@@ -1100,7 +1137,12 @@
 
   $('btnImport').addEventListener('click', () => {
     const { ok, bad } = parseImport($('importBox').value);
-    importedDraws = ok;
+    // Nạp mới thay thế phần src='import', giữ nguyên phần nạp từ màn Liên Kết (src='lo-import')
+    importedDraws = [
+      ...importedDraws.filter(d => d.src === 'lo-import'),
+      ...ok.map(d => ({ main: d.main, sp: d.sp, src: 'import' }))
+    ];
+    persistSharedDraws();
     const m = $('importMsg');
     if (!ok.length && !bad.length) {
       m.className = 'msg err';
@@ -1114,15 +1156,25 @@
   });
 
   $('btnClearImport').addEventListener('click', () => {
-    importedDraws = [];
+    // Chỉ xóa phần src='import'; dữ liệu nạp từ màn Liên Kết (src='lo-import') được giữ
+    const keptLoImport = importedDraws.filter(d => d.src === 'lo-import');
+    importedDraws = keptLoImport;
+    persistSharedDraws();
     $('importBox').value = '';
     $('importMsg').className = 'msg ok';
-    $('importMsg').textContent = 'Đã xóa dữ liệu nạp.';
+    $('importMsg').textContent = keptLoImport.length
+      ? 'Đã xóa dữ liệu nạp (giữ ' + keptLoImport.length + ' kỳ nạp từ màn Liên Kết Lotto 3D).'
+      : 'Đã xóa dữ liệu nạp.';
     renderStats();
     renderBoards();
   });
 
   // ---------- Khởi tạo ----------
+  // Nạp lịch sử dùng chung: lo-import/import vào importedDraws, session vào sessionDraws
+  loadSharedDraws().forEach(d => {
+    if (d.src === 'session') sessionDraws.push(d);
+    else importedDraws.push(d);
+  });
   buildBoards();
   renderTickets();
   renderHistory();

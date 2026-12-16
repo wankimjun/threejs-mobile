@@ -64,6 +64,19 @@
   .rm { background: transparent; color: var(--muted); border: 1px solid var(--line); padding: 3px 8px; font-size: .72rem; border-radius: 6px; cursor: pointer; }
   .rm:hover:not(:disabled) { color: var(--text); border-color: var(--red); }
 
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; font-size: .86rem; color: var(--muted); }
+  .row label { display: inline-flex; align-items: center; gap: 6px; }
+  .sub { font-size: .8rem; color: var(--muted); margin: 10px 0 6px; text-transform: uppercase; letter-spacing: .4px; }
+  .srow { display: flex; flex-wrap: wrap; gap: 6px; min-height: 36px; }
+  .schip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 8px; font-weight: 800; font-size: .85rem; border: 1px solid; }
+  .schip small { font-weight: 600; opacity: .8; font-size: .72rem; }
+  .schip.hot { background: rgba(249,115,22,.15); border-color: #f97316; color: #fdba74; }
+  .schip.cold { background: rgba(56,189,248,.12); border-color: #38bdf8; color: #7dd3fc; }
+  textarea { background: var(--panel-2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 6px 8px; font: inherit; font-size: .86rem; width: 100%; resize: vertical; font-family: ui-monospace, Consolas, monospace; }
+  textarea:focus { outline: none; border-color: var(--blue); }
+  select, input[type=number] { background: var(--panel-2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 6px 8px; font: inherit; font-size: .86rem; }
+  select:focus, input:focus { outline: none; border-color: var(--blue); }
+
   .stage-wrap { display: flex; justify-content: center; }
   canvas { width: 100%; max-width: 460px; height: auto; display: block; }
 
@@ -161,6 +174,35 @@
   </section>
 
   <section class="panel">
+    <h2>📊 Số nóng · Số lạnh</h2>
+    <div class="row">
+      <label>Phạm vi phân tích
+        <select id="win">
+          <option value="all" selected>Tất cả kỳ</option>
+          <option value="10">10 kỳ gần nhất</option>
+          <option value="20">20 kỳ gần nhất</option>
+          <option value="50">50 kỳ gần nhất</option>
+        </select>
+      </label>
+      <span class="counter" id="dataInfo"></span>
+    </div>
+    <div class="sub">Nóng (ra nhiều)</div>
+    <div class="srow" id="hotMain"></div>
+    <div class="sub">Lạnh (ra ít)</div>
+    <div class="srow" id="coldMain"></div>
+
+    <div class="sub">Nạp kết quả cũ (tùy chọn)</div>
+    <div class="hint">Mỗi dòng một kỳ, sắp xếp từ cũ đến mới. Định dạng: <b>05 12 18 27 33 42</b>. Nạp mới sẽ thay thế dữ liệu nạp trước đó. Kết quả các kỳ quay trong phiên này được tính tự động.</div>
+    <textarea id="importBox" rows="5" placeholder="05 12 18 27 33 42&#10;02 09 14 22 35 41"></textarea>
+    <div class="row">
+      <button class="btn btn-primary btn-small" id="btnImport">Nạp dữ liệu</button>
+      <button class="btn btn-outline btn-small" id="btnClearImport">Xóa dữ liệu nạp</button>
+      <span class="msg" id="importMsg" style="margin:0"></span>
+    </div>
+    <div class="note">Số nóng/lạnh chỉ là thống kê mô tả trên dữ liệu đã có. Các kỳ quay độc lập nhau, nên thống kê không làm tăng xác suất trúng.</div>
+  </section>
+
+  <section class="panel">
     <h2>📣 Đối chiếu vé</h2>
     <div id="verdict"><div class="banner info">Chưa có kết quả để đối chiếu.</div></div>
   </section>
@@ -191,6 +233,38 @@
   const TRAY_Y = 438;
   const trayX = i => 95 + i * 54;
 
+  // ---------- Lưu trữ dùng chung với màn Liên Kết Mega 6/45 3D ----------
+  const STORE_KEY = 'mega645_draws_v1', MAX_STORED_DRAWS = 1000;
+  const VALID_SRC = ['session', 'import'];
+
+  function sanitizeDrawEntry(d) {
+    if (!d || !Array.isArray(d.main)) return null;
+    const uniq = [...new Set(d.main.filter(n => Number.isInteger(n) && n >= 1 && n <= N))];
+    if (uniq.length !== PICK) return null;
+    return {
+      main: uniq.sort((a, b) => a - b),
+      src: VALID_SRC.includes(d.src) ? d.src : 'import'
+    };
+  }
+
+  function loadSharedDraws() {
+    try {
+      const v = JSON.parse(localStorage.getItem(STORE_KEY));
+      const list = Array.isArray(v) ? v : (v && Array.isArray(v.draws) ? v.draws : []);
+      return list.map(sanitizeDrawEntry).filter(Boolean).slice(-MAX_STORED_DRAWS);
+    } catch (e) { return []; }
+  }
+
+  function persistSharedDraws() {
+    try {
+      const draws = [
+        ...importedDraws.map(d => ({ main: d.main, src: d.src || 'import' })),
+        ...sessionDraws.map(d => ({ main: d.main, src: 'session' }))
+      ].slice(-MAX_STORED_DRAWS);
+      localStorage.setItem(STORE_KEY, JSON.stringify({ version: 1, draws }));
+    } catch (e) { /* bộ nhớ đầy hoặc bị chặn: vẫn chạy bình thường */ }
+  }
+
   // ---------- Trạng thái ----------
   const selected = new Set();
   let tickets = [];
@@ -199,6 +273,8 @@
   let trayNums = [];
   let omega = 0, angle = 0;
   let lastEnneagram = null;  // mảng 6 số
+  let sessionDraws = [];     // các kỳ quay trong phiên này
+  let importedDraws = [];    // dữ liệu người dùng nạp vào
 
   // ---------- Tiện ích ----------
   const $ = id => document.getElementById(id);
@@ -214,6 +290,68 @@
         if (k < 1) requestAnimationFrame(f); else res();
       })(t0);
     });
+  }
+
+  // ---------- Thống kê nóng / lạnh ----------
+  function computeStats() {
+    const list = [...importedDraws, ...sessionDraws];
+    const w = $('win').value;
+    const use = w === 'all' ? list : list.slice(-Number(w));
+    const cm = Array(N + 1).fill(0);
+    use.forEach(d => d.main.forEach(n => cm[n]++));
+    return { total: use.length, cm };
+  }
+
+  function rank(counts, N) {
+    const arr = [];
+    for (let n = 1; n <= N; n++) arr.push(n);
+    arr.sort((a, b) => counts[b] - counts[a] || a - b);
+    return arr;
+  }
+
+  const DISP_M = 8;
+  function displaySets(st) {
+    if (!st.total) return { hm: new Set(), cm: new Set() };
+    const rm = rank(st.cm, N);
+    return {
+      hm: new Set(rm.slice(0, DISP_M)),
+      cm: new Set(rm.slice(N - DISP_M))
+    };
+  }
+
+  function renderStats() {
+    const st = computeStats();
+    const all = importedDraws.length + sessionDraws.length;
+    $('dataInfo').textContent = st.total
+      ? 'Đang phân tích ' + st.total + ' kỳ (tổng có ' + all + ' kỳ)'
+      : 'Chưa có dữ liệu: hãy nạp kết quả cũ hoặc quay thử.';
+    if (!st.total) {
+      ['hotMain', 'coldMain'].forEach(id => {
+        $(id).innerHTML = '<span class="hint" style="margin:0">—</span>';
+      });
+      return;
+    }
+    const rm = rank(st.cm, N);
+    const chips = (arr, counts, cls) => arr.map(n =>
+      '<span class="schip ' + cls + '">' + pad(n) + ' <small>' + counts[n] + ' lần</small></span>').join('');
+    $('hotMain').innerHTML = chips(rm.slice(0, DISP_M), st.cm, 'hot');
+    $('coldMain').innerHTML = chips(rm.slice(N - DISP_M), st.cm, 'cold');
+  }
+
+  // ---------- Nạp dữ liệu cũ ----------
+  function parseImport(text) {
+    const ok = [], bad = [];
+    text.split(/\r?\n/).forEach(line => {
+      const s = line.trim();
+      if (!s) return;
+      const all = s.match(/\d+/g) || [];
+      if (all.length !== 6) { bad.push(s); return; }
+      const m = all.map(Number);
+      const uniq = [...new Set(m)];
+      if (uniq.length !== 6 || uniq.some(n => n < 1 || n > N)) { bad.push(s); return; }
+      ok.push({ main: uniq.sort((a, b) => a - b) });
+    });
+    return { ok, bad };
   }
 
   // ---------- Lồng cầu ----------
@@ -427,6 +565,11 @@
     $('status').innerHTML = 'Kết quả: <b>' + sorted.map(pad).join(' - ') + '</b>';
     renderChips(true);
     showVerdict();
+    
+    // Lưu kỳ quay hoàn chỉnh để màn Liên Kết Mega 6/45 đọc thống kê
+    sessionDraws.push({ main: sorted });
+    persistSharedDraws();
+    
     busy = false;
     lockUI(false);
   }
@@ -650,17 +793,47 @@
       'Lần quay tiếp theo: <b>' + d.toLocaleString('vi-VN', { weekday: 'long', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) + '</b>.';
   }
 
-  $('addTicket').addEventListener('click', addTicket);
+$('addTicket').addEventListener('click', addTicket);
   $('quickPick').addEventListener('click', quickPick);
   $('clearSel').addEventListener('click', () => { if (!busy) { selected.clear(); flash('', true); renderBoard(); } });
   $('btnStart').addEventListener('click', runDraw);
   $('btnReset').addEventListener('click', resetAll);
+  $('win').addEventListener('change', renderStats);
+
+  $('btnImport').addEventListener('click', () => {
+    const { ok, bad } = parseImport($('importBox').value);
+    importedDraws = ok.map(d => ({ main: d.main, src: 'import' }));
+    persistSharedDraws();
+    const m = $('importMsg');
+    if (!ok.length && !bad.length) {
+      m.className = 'msg err';
+      m.textContent = 'Chưa có dòng nào để nạp.';
+    } else {
+      m.className = 'msg ' + (ok.length ? 'ok' : 'err');
+      m.textContent = 'Đã nạp ' + ok.length + ' kỳ' + (bad.length ? ', bỏ qua ' + bad.length + ' dòng không hợp lệ' : '') + '.';
+    }
+    renderStats();
+  });
+
+  $('btnClearImport').addEventListener('click', () => {
+    importedDraws = [];
+    persistSharedDraws();
+    $('importBox').value = '';
+    $('importMsg').className = 'msg ok';
+    $('importMsg').textContent = 'Đã xóa dữ liệu nạp.';
+    renderStats();
+  });
 
   // ---------- Khởi tạo ----------
+  // Nạp lịch sử dùng chung
+  loadSharedDraws().forEach(d => {
+    if (d.src === 'import') importedDraws.push({ main: d.main, src: 'import' });
+  });
   buildBoard();
   renderTickets();
   scatter();
   updateSchedule();
+  renderStats();
   setInterval(updateSchedule, 60000);
   requestAnimationFrame(t => { last = t; frame(t); });
 })();

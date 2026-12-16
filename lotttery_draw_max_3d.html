@@ -232,6 +232,18 @@
   const PLAN = [];
   DRAW_GROUPS.forEach(g => { for (let i = 0; i < g.count; i++) PLAN.push(g.key); });
 
+  // ---------- Lưu lịch sử kỳ quay (dùng chung với màn Liên Kết Max 3D) ----------
+  const STORE_KEY = 'max3d_draws_v1';
+  const MAX_STORED = 500;
+  function loadDraws() {
+    try { const v = JSON.parse(localStorage.getItem(STORE_KEY)); return Array.isArray(v) ? v : []; }
+    catch (e) { return []; }
+  }
+  function saveDraws() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(draws.slice(-MAX_STORED))); }
+    catch (e) { /* bộ nhớ đầy hoặc bị chặn */ }
+  }
+
   // Max 3D cơ bản & Max 3D Pro: trùng đúng 3 chữ số với một số trong hạng đó
   const BASE_TIERS = DRAW_GROUPS.map(g => ({
     label: g.label, value: null,
@@ -270,6 +282,7 @@
   let tickets = [];        // [{ id, sets:[...] }]
   let ticketSeq = 1;
   let results = [];       // [{ key, label, num }]
+  let draws = loadDraws(); // [{ id, time, mode, nums:[20 chuỗi 3 số] }] — kỳ quay hoàn chỉnh đã qua
   let wheelGroups = [];   // mỗi nhóm là 3 cột cuộn
   let lastEnneagram = null;  // mảng chuỗi 3 chữ số
 
@@ -746,6 +759,14 @@
     }
 
     $('status').innerHTML = 'Đã hoàn tất 20 lần quay.';
+    // Lưu kỳ hoàn chỉnh để màn Liên Kết Max 3D đọc thống kê (quay dở thì không lưu)
+    draws.push({
+      id: Date.now(),
+      time: new Date().toISOString(),
+      mode,
+      nums: results.map(r => r.num)
+    });
+    saveDraws();
     showVerdict();
     busy = false;
     setLocked(false);

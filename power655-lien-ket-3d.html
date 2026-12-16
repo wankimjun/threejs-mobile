@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Liên Kết Power 6/55 3D - Three.js</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+            background-color: #06050e;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: #f4f1ea;
+            user-select: none;
+        }
+
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            display: block;
+            cursor: grab;
+        }
+
+        #canvas-container:active {
+            cursor: grabbing;
+        }
+
+        .no-webgl {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            padding: 24px;
+            text-align: center;
+            font-size: 14px;
+            color: rgba(244, 241, 234, 0.75);
+        }
+
+        /* Tiêu đề góc trên trái */
+        .hud-top {
+            position: fixed;
+            top: 20px;
+            left: 24px;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .hud-top h1 {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            color: #f6c959;
+            text-shadow: 0 0 16px rgba(246, 201, 89, 0.45);
+        }
+
+        .hud-top p {
+            font-size: 12.5px;
+            color: rgba(244, 241, 234, 0.7);
+            margin-top: 4px;
+        }
+
+        /* Panel bên trái */
+        .side-panel {
+            position: fixed;
+            top: 84px;
+            left: 24px;
+            width: 340px;
+            max-width: calc(100vw - 48px);
+            max-height: calc(100vh - 180px);
+            display: flex;
+            flex-direction: column;
+            background: rgba(15, 13, 28, 0.82);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(246, 201, 89, 0.25);
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+            z-index: 10;
+            overflow-y: auto;
+        }
+
+        .side-panel::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .side-panel::-webkit-scrollbar-thumb {
+            background: rgba(246, 201, 89, 0.3);
+            border-radius: 999px;
+        }
+
+        .mode-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .mode-tab {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.06);
+            color: #f4f1ea;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            padding: 8px 10px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+
+        .mode-tab:hover {
+            border-color: #f6c959;
+        }
+
+        .mode-tab.active {
+            background: #f6c959;
+            color: #0d0b18;
+            border-color: #f6c959;
+        }
+
+        .hint {
+            font-size: 12px;
+            line-height: 1.5;
+            color: rgba(244, 241, 234, 0.65);
+            margin-bottom: 10px;
+        }
+
+        /* Lưới 11x5 số 01-55 */
+        .board {
+            display: grid;
+            grid-template-columns: repeat(11, 1fr);
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+
+        .cell {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 7px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.05);
+            color: #f4f1ea;
+            font-weight: 700;
+            font-size: 11px;
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+            font-family: inherit;
+        }
+
+        .cell:hover {
+            border-color: #f6c959;
+        }
+
+        .cell.sel {
+            background: #f6c959;
+            border-color: #f6c959;
+            color: #0d0b18;
+        }
+
+        .cell .order-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            min-width: 16px;
+            height: 16px;
+            border-radius: 999px;
+            background: #5ce1e6;
+            color: #0d0b18;
+            font-size: 10px;
+            font-weight: 800;
+            display: grid;
+            place-items: center;
+            padding: 0 3px;
+            box-shadow: 0 0 8px rgba(92, 225, 230, 0.6);
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        .counter {
+            font-size: 12.5px;
+            color: rgba(244, 241, 234, 0.75);
+        }
+
+        .counter b {
+            color: #f6c959;
+        }
+
+        .row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        button.btn {
+            background: rgba(255, 255, 255, 0.06);
+            color: #f4f1ea;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.18s;
+            font-family: inherit;
+        }
+
+        button.btn:hover:not(:disabled) {
+            background: rgba(246, 201, 89, 0.2);
+            border-color: #f6c959;
+        }
+
+        button.btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        button.btn.primary {
+            background: #f6c959;
+            color: #0d0b18;
+            border-color: #f6c959;
+            font-weight: 700;
+        }
+
+        button.btn.primary:disabled {
+            background: rgba(255, 255, 255, 0.06);
+            color: #f4f1ea;
+            border-color: rgba(255, 255, 255, 0.16);
+            font-weight: 500;
+        }
+
+        .loop-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
+            color: rgba(244, 241, 234, 0.85);
+            cursor: pointer;
+        }
+
+        .msg {
+            font-size: 12.5px;
+            min-height: 1.3em;
+            margin-bottom: 8px;
+        }
+
+        .msg.err {
+            color: #f87171;
+        }
+
+        .msg.ok {
+            color: #4ade80;
+        }
+
+        select,
+        input[type="number"] {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #fff;
+            border-radius: 999px;
+            padding: 6px 8px;
+            font-size: 12.5px;
+            font-family: inherit;
+        }
+
+        select:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #f6c959;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            accent-color: #f6c959;
+            min-width: 110px;
+        }
+
+        .field-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            font-size: 12.5px;
+            color: rgba(244, 241, 234, 0.8);
+        }
+
+        .field-row b {
+            color: #f6c959;
+        }
+
+        /* Danh sách chuỗi đã lưu */
+        .saved-block {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 10px;
+            margin-top: 2px;
+        }
+
+        .saved-title {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #5ce1e6;
+            margin-bottom: 8px;
+        }
+
+        .saved-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 9px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid transparent;
+            margin-bottom: 6px;
+        }
+
+        .saved-nums {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #f6c959;
+        }
+
+        .saved-actions {
+            display: flex;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .saved-actions button {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #f4f1ea;
+            border-radius: 8px;
+            padding: 3px 8px;
+            font-size: 11px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .saved-actions button:hover {
+            border-color: #f6c959;
+            color: #f6c959;
+        }
+
+        .empty-note {
+            font-size: 12px;
+            color: rgba(244, 241, 234, 0.55);
+            line-height: 1.5;
+        }
+
+        .empty-note a {
+            color: #5ce1e6;
+        }
+
+        /* Thẻ chi tiết bên phải */
+        .detail-card {
+            position: fixed;
+            top: 20px;
+            right: 24px;
+            width: 310px;
+            max-width: calc(100vw - 48px);
+            max-height: calc(100vh - 140px);
+            overflow-y: auto;
+            background: rgba(15, 13, 28, 0.84);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(92, 225, 230, 0.3);
+            border-radius: 16px;
+            padding: 18px 20px;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+            z-index: 10;
+        }
+
+        .detail-card::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .detail-card::-webkit-scrollbar-thumb {
+            background: rgba(92, 225, 230, 0.3);
+            border-radius: 999px;
+        }
+
+        .detail-badge {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #5ce1e6;
+            margin-bottom: 6px;
+        }
+
+        .detail-title {
+            font-size: 19px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 12px;
+            word-break: break-word;
+        }
+
+        .detail-balls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .ball-badge {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            font-weight: 800;
+            background: radial-gradient(circle at 30% 30%, #ffe699, #d4941a);
+            color: #120e1c;
+            box-shadow: 0 0 14px rgba(246, 201, 89, 0.5);
+        }
+
+        .ball-badge.linked {
+            background: radial-gradient(circle at 30% 30%, #ffb59d, #d94f30);
+            color: #fff;
+            box-shadow: 0 0 14px rgba(217, 79, 48, 0.55);
+        }
+
+        .detail-chain {
+            font-size: 13px;
+            color: #f6c959;
+            font-weight: 700;
+            margin-bottom: 12px;
+            word-break: break-word;
+        }
+
+        .detail-meta {
+            font-size: 12.5px;
+            color: rgba(244, 241, 234, 0.75);
+            line-height: 1.55;
+            margin-bottom: 10px;
+        }
+
+        .detail-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .detail-note {
+            font-size: 11.5px;
+            line-height: 1.45;
+            color: rgba(244, 241, 234, 0.6);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 10px;
+        }
+
+        .pair-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .pair-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 7px 10px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.18s;
+            font-size: 12.5px;
+        }
+
+        .pair-item:hover {
+            background: rgba(255, 255, 255, 0.09);
+            border-color: rgba(246, 201, 89, 0.45);
+        }
+
+        .pair-item .pair-nums {
+            font-weight: 800;
+            color: #f6c959;
+        }
+
+        .pair-item .pair-freq {
+            color: rgba(244, 241, 234, 0.7);
+            font-size: 11.5px;
+        }
+
+        /* Thanh điều khiển bên dưới */
+        .control-bar {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            background: rgba(15, 13, 28, 0.84);
+            backdrop-filter: blur(12px);
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            z-index: 10;
+            max-width: calc(100vw - 32px);
+        }
+
+        .control-bar button {
+            background: rgba(255, 255, 255, 0.06);
+            color: #f4f1ea;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .control-bar button:hover {
+            background: rgba(246, 201, 89, 0.2);
+            border-color: #f6c959;
+        }
+
+        .control-bar button.primary {
+            background: #f6c959;
+            color: #0d0b18;
+            border-color: #f6c959;
+            font-weight: 700;
+        }
+
+        .control-bar label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
+            color: rgba(244, 241, 234, 0.8);
+        }
+
+        @media (max-width: 768px) {
+            .side-panel {
+                top: auto;
+                bottom: 72px;
+                left: 16px;
+                width: calc(100vw - 32px);
+                max-height: 240px;
+            }
+
+            .detail-card {
+                top: 72px;
+                right: 16px;
+                width: calc(100vw - 32px);
+                padding: 12px 16px;
+                max-height: 200px;
+            }
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+
+<body>
+    <div class="hud-top">
+        <h1>LIÊN KẾT POWER 6/55 3D</h1>
+        <p>55 số 01–55 trên cầu tinh vân • Kéo chuột: xoay • Cuộn: zoom • Click số để nối chuỗi</p>
+    </div>
+
+    <!-- Panel trái: chế độ + lưới số / thống kê + chuỗi đã lưu -->
+    <div class="side-panel">
+        <div class="mode-tabs">
+            <button type="button" class="mode-tab active" id="tab-manual">✋ Chọn tay</button>
+            <button type="button" class="mode-tab" id="tab-stats">📊 Thống kê</button>
+        </div>
+
+        <div id="manual-controls">
+            <div class="hint">Click số trên cầu 3D hoặc lưới dưới đây. Chuỗi nối theo <b>đúng thứ tự click</b>, mỗi dãy Power 6/55 chọn 2–10 số.</div>
+            <div class="board" id="board"></div>
+            <div class="toolbar">
+                <div class="counter">Đang chọn: <b id="selCount">0</b>/10 số</div>
+                <button type="button" class="btn" id="btn-clear">✕ Xóa hết</button>
+            </div>
+            <div class="row">
+                <button type="button" class="btn" id="btn-undo">↩ Hoàn tác</button>
+                <label class="loop-label" title="Nối thêm số cuối về số đầu tiên">
+                    <input type="checkbox" id="close-loop" /> Khép vòng
+                </label>
+            </div>
+            <div class="msg" id="manual-msg"></div>
+        </div>
+
+        <div id="stats-controls" style="display:none">
+            <div class="hint">Đọc các kỳ đã quay trong <code>lotttery_draw_power_655.html</code> (key <code>power655_draws_v1</code>) và nối các cặp số <b>cùng về</b> trong lịch sử. Hoặc nạp dữ liệu thực tế từ <code>data/results.json</code>.</div>
+            <div class="field-row">
+                <label for="win-sel">Cửa sổ kỳ</label>
+                <select id="win-sel">
+                    <option value="20">20 kỳ gần nhất</option>
+                    <option value="50">50 kỳ gần nhất</option>
+                    <option value="100" selected>100 kỳ gần nhất</option>
+                    <option value="all">Tất cả kỳ đã lưu</option>
+                </select>
+                <button type="button" class="btn" id="btn-reload-stats">🔄 Đọc lại dữ liệu</button>
+            </div>
+            <div class="field-row">
+                <label for="src-sel">Nguồn dữ liệu</label>
+                <select id="src-sel">
+                    <option value="sim" selected>Mô phỏng (power655_draws_v1)</option>
+                    <option value="real">Thực tế (data/results.json)</option>
+                </select>
+            </div>
+            <div class="field-row">
+                <label for="freq-range">Đồng xuất hiện ≥</label>
+                <input type="range" id="freq-range" min="2" max="2" value="2" step="1" />
+                <b id="freq-value">2</b><span>lần</span>
+            </div>
+            <div class="detail-meta" id="stats-meta">Chưa đọc dữ liệu.</div>
+            <div class="msg" id="stats-msg"></div>
+        </div>
+
+        <div class="saved-block">
+            <div class="saved-title">Chuỗi đã lưu (<span id="saved-count">0</span>)</div>
+            <div id="saved-list"><div class="empty-note">Chưa lưu chuỗi nào. Tạo chuỗi ở mode Chọn tay rồi bấm “Lưu chuỗi”.</div></div>
+        </div>
+    </div>
+
+    <!-- Thẻ chi tiết bên phải -->
+    <div class="detail-card">
+        <div id="detail-manual">
+            <div class="detail-badge">Chuỗi liên kết đang tạo</div>
+            <div class="detail-title" id="detail-title">Chưa chọn số nào</div>
+            <div class="detail-balls" id="detail-balls"></div>
+            <div class="detail-chain" id="detail-chain"></div>
+            <div class="detail-actions">
+                <button type="button" class="btn primary" id="btn-copy" disabled>📋 Copy dãy</button>
+                <button type="button" class="btn" id="btn-save" disabled>💾 Lưu chuỗi</button>
+            </div>
+            <div class="detail-note">
+                Chuỗi nối theo thứ tự click ở trên. Cần 2–10 số để copy/lưu thành một dãy Power 6/55.
+                Đồng xuất hiện thống kê ở mode 📊 chỉ mô tả lịch sử: mỗi kỳ quay độc lập 6/55, không làm tăng cơ hội kỳ sau.
+            </div>
+        </div>
+
+        <div id="detail-stats" style="display:none">
+            <div class="detail-badge">Thống kê đồng xuất hiện</div>
+            <div class="detail-title" id="stats-title">Chưa có dữ liệu</div>
+            <div class="detail-meta" id="stats-detail-meta"></div>
+            <div class="pair-list" id="pair-list"></div>
+            <div class="empty-note" id="stats-empty" style="display:none">
+                Chưa đọc được kỳ quay nào từ <code>power655_draws_v1</code>.<br />
+                Hãy mở <a href="lotttery_draw_power_655.html">lotttery_draw_power_655.html</a> (cùng origin, vd qua static server),
+                quay vài kỳ để lưu dữ liệu, hoặc chọn nguồn "Thực tế" để nạp từ <code>data/results.json</code>,
+                rồi bấm “🔄 Đọc lại dữ liệu”.
+            </div>
+            <div class="detail-note">
+                Màu cạnh: cyan (cùng về ít) → vàng → cam đỏ (cùng về nhiều). Click một cặp để nhấp nháy cặp đó trên cầu.
+                Thống kê chỉ mang tính mô tả lịch sử, không dự đoán kết quả kỳ tiếp theo.
+            </div>
+        </div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <!-- Thanh điều khiển -->
+    <div class="control-bar">
+        <label>Số lượng
+            <select id="random-count">
+                <option>2</option><option>3</option><option>4</option><option selected>5</option>
+                <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
+            </select>
+        </label>
+        <button type="button" id="btn-random" class="primary">🎲 Chuỗi ngẫu nhiên</button>
+        <button type="button" id="btn-reset-cam">⟲ Đặt lại góc nhìn</button>
+        <button type="button" id="btn-autorotate">🔄 Tự xoay: BẬT</button>
+    </div>
+
+    <script>
+        'use strict';
+        // ===== Hằng số Power 6/55 (khớp lotttery_draw_power_655.html) =====
+        const NUMBERS = 55, MIN_PICKS = 2, MAX_PICKS = 10;
+        const DRAWS_KEY = 'power655_draws_v1';       // đọc từ lotttery_draw_power_655.html (chỉ đọc)
+        const LINKS_KEY = 'power655_links_v1';       // chuỗi của màn này tự lưu
+        const MAX_EDGE_DRAWN = 120, MAX_SAVED = 50;
+        const SPHERE_RADIUS = 23;
+        const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+
+        const pad = (n) => String(n).padStart(2, '0');
+        const $ = (id) => document.getElementById(id);
+        const shuffle = (arr) => {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        };
+
+        // ===== Trạng thái =====
+        const state = {
+            mode: 'manual',             // 'manual' | 'stats'
+            selectedOrder: [],          // theo thứ tự click, không trùng
+            closeLoop: false,
+            autoRotate: true,
+            savedLinks: loadSavedLinks(),
+            stats: {
+                draws: [],              // mảng [số...] đã làm sạch
+                loaded: 0,              // số kỳ đọc được (trước khi cắt cửa sổ)
+                windowCount: 0,         // số kỳ trong cửa sổ hiện tại
+                edgesAll: [],           // [{a,b,freq}] đã sắp xếp giảm dần
+                edgesDrawn: [],         // cạnh thực tế đang vẽ (đã lọc + cắt 120)
+                edgesFiltered: 0,
+                degree: new Map(),
+                maxFreq: 0,
+                minFreq: 2
+            },
+            flashPair: null,
+            flashUntil: 0
+        };
+
+        function flashMsg(text, ok) {
+            const m = $('manual-msg');
+            m.className = 'msg ' + (ok ? 'ok' : 'err');
+            m.textContent = text || '';
+        }
+        function flashStatsMsg(text, ok) {
+            const m = $('stats-msg');
+            m.className = 'msg ' + (ok ? 'ok' : 'err');
+            m.textContent = text || '';
+        }
+
+        // ===== Lưu trữ chuỗi đã tạo =====
+        function loadSavedLinks() {
+            try {
+                const v = JSON.parse(localStorage.getItem(LINKS_KEY));
+                if (!Array.isArray(v)) return [];
+                return v.filter((it) => it && Array.isArray(it.order) &&
+                    it.order.length >= MIN_PICKS && it.order.length <= MAX_PICKS &&
+                    it.order.every((n) => Number.isInteger(n) && n >= 1 && n <= NUMBERS))
+                    .map((it) => ({
+                        id: String(it.id || (Date.now() + Math.random())),
+                        createdAt: it.createdAt || '',
+                        order: [...new Set(it.order)],
+                        closeLoop: !!it.closeLoop
+                    }))
+                    .filter((it) => it.order.length >= MIN_PICKS)
+                    .slice(-MAX_SAVED);
+            } catch (e) { return []; }
+        }
+        function persistSavedLinks() {
+            try { localStorage.setItem(LINKS_KEY, JSON.stringify(state.savedLinks.slice(-MAX_SAVED))); }
+            catch (e) { /* bộ nhớ đầy/bị chặn: vẫn chạy bình thường */ }
+        }
+
+        // ===== Three.js: cảnh cầu Fibonacci 55 số =====
+        const container = $('canvas-container');
+        let threeReady = false;
+        let scene, camera, renderer, sphereGroup, stars, ring1, ring2;
+        let chainLines = null, statsLines = null, flashLines = null;
+        const numberNodes = [];   // index 0..54 <-> số 1..55
+        const spriteList = [];
+        const textures = { normal: [], selected: [], linked: [] };
+
+        // Camera tự làm như dream-book.html:1840-1914
+        const CAM_HOME = { rotY: 0.4, rotX: 0.25, zoom: 66 };
+        let isDragging = false, prevX = 0, prevY = 0;
+        let targetRotY = CAM_HOME.rotY, targetRotX = CAM_HOME.rotX, targetZoom = CAM_HOME.zoom;
+        let currentRotY = CAM_HOME.rotY, currentRotX = CAM_HOME.rotX, currentZoom = CAM_HOME.zoom;
+        let downX = 0, downY = 0, movedDist = 0;
+        let raycaster = null, pointerNDC = null;
+
+        function createNumberTexture(numStr, variant) {
+            const c = document.createElement('canvas');
+            c.width = 128; c.height = 128;
+            const ctx = c.getContext('2d');
+            ctx.beginPath();
+            ctx.arc(64, 64, 58, 0, Math.PI * 2);
+            if (variant === 'selected') { ctx.fillStyle = '#f6c959'; }
+            else if (variant === 'linked') { ctx.fillStyle = '#d94f30'; }
+            else { ctx.fillStyle = 'rgba(20, 18, 38, 0.88)'; }
+            ctx.fill();
+            ctx.lineWidth = variant === 'normal' ? 4 : 8;
+            ctx.strokeStyle = variant === 'selected' ? '#ffffff'
+                : variant === 'linked' ? '#ffd166' : 'rgba(92, 225, 230, 0.5)';
+            ctx.stroke();
+            ctx.fillStyle = variant === 'selected' ? '#0d0b18'
+                : variant === 'linked' ? '#ffffff' : '#7ee8fa';
+            ctx.font = 'bold 52px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(numStr, 64, 68);
+            return new THREE.CanvasTexture(c);
+        }
+
+        function disposeLines(obj) {
+            if (!obj) return;
+            sphereGroup.remove(obj);
+            obj.geometry.dispose();
+            obj.material.dispose();
+        }
+
+        function initThree() {
+            if (typeof THREE === 'undefined') {
+                container.innerHTML = '<div class="no-webgl">Không tải được Three.js từ CDN (cần mạng để mở màn 3D). '
+                    + 'Lưới chọn số bên trái vẫn dùng được để tạo chuỗi.</div>';
+                return;
+            }
+            threeReady = true;
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x06050e, 0.007);
+            camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 1000);
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+            const light1 = new THREE.PointLight(0xf6c959, 2.5, 160);
+            light1.position.set(25, 30, 25);
+            scene.add(light1);
+            const light2 = new THREE.PointLight(0x5ce1e6, 2.2, 160);
+            light2.position.set(-25, -25, -25);
+            scene.add(light2);
+
+            sphereGroup = new THREE.Group();
+            scene.add(sphereGroup);
+
+            for (let i = 0; i < NUMBERS; i++) {
+                const s = pad(i + 1);
+                textures.normal.push(createNumberTexture(s, 'normal'));
+                textures.selected.push(createNumberTexture(s, 'selected'));
+                textures.linked.push(createNumberTexture(s, 'linked'));
+            }
+
+            for (let i = 0; i < NUMBERS; i++) {
+                const phi = Math.acos(1 - (2 * (i + 0.5)) / NUMBERS);
+                const theta = i * GOLDEN_ANGLE;
+                const x = SPHERE_RADIUS * Math.sin(phi) * Math.cos(theta);
+                const y = SPHERE_RADIUS * Math.cos(phi);
+                const z = SPHERE_RADIUS * Math.sin(phi) * Math.sin(theta);
+                const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: textures.normal[i], transparent: true }));
+                sprite.position.set(x, y, z);
+                sprite.scale.set(2.5, 2.5, 1);
+                sprite.userData.number = i + 1;
+                sphereGroup.add(sprite);
+                spriteList.push(sprite);
+                numberNodes.push({
+                    number: i + 1, sprite, state: 'normal', pulseBase: 2.5,
+                    basePos: new THREE.Vector3(x, y, z)
+                });
+            }
+
+            ring1 = new THREE.Mesh(
+                new THREE.TorusGeometry(SPHERE_RADIUS + 4, 0.1, 16, 128),
+                new THREE.MeshBasicMaterial({ color: 0xf6c959, transparent: true, opacity: 0.25 }));
+            ring1.rotation.x = Math.PI / 2.4;
+            sphereGroup.add(ring1);
+
+            ring2 = new THREE.Mesh(
+                new THREE.TorusGeometry(SPHERE_RADIUS + 6.5, 0.08, 16, 128),
+                new THREE.MeshBasicMaterial({ color: 0x5ce1e6, transparent: true, opacity: 0.2 }));
+            ring2.rotation.y = Math.PI / 3;
+            sphereGroup.add(ring2);
+
+            const starCount = 1500;
+            const starPos = new Float32Array(starCount * 3);
+            for (let i = 0; i < starCount * 3; i++) starPos[i] = (Math.random() - 0.5) * 280;
+            const starGeo = new THREE.BufferGeometry();
+            starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+            stars = new THREE.Points(starGeo, new THREE.PointsMaterial({
+                color: 0xffffff, size: 0.35, transparent: true, opacity: 0.6
+            }));
+            scene.add(stars);
+
+            raycaster = new THREE.Raycaster();
+            pointerNDC = new THREE.Vector2();
+            attachPointerControls(renderer.domElement);
+            requestAnimationFrame(animate);
+        }
+
+        function setNodeState(node, st) {
+            if (node.state !== st) {
+                node.state = st;
+                node.sprite.material.map = textures[st][node.number - 1];
+                node.sprite.material.needsUpdate = true;
+            }
+        }
+
+        // ===== Mode Chọn tay: chuỗi nối theo thứ tự =====
+        function drawChain() {
+            if (!threeReady) return;
+            disposeLines(chainLines); chainLines = null;
+            const order = state.selectedOrder;
+            if (order.length < 2) return;
+            const points = [];
+            for (let i = 0; i < order.length - 1; i++) {
+                points.push(numberNodes[order[i] - 1].basePos, numberNodes[order[i + 1] - 1].basePos);
+            }
+            if (state.closeLoop) {
+                points.push(numberNodes[order[order.length - 1] - 1].basePos, numberNodes[order[0] - 1].basePos);
+            }
+            chainLines = new THREE.LineSegments(
+                new THREE.BufferGeometry().setFromPoints(points),
+                new THREE.LineBasicMaterial({ color: 0xf6c959, transparent: true, opacity: 0.9 }));
+            sphereGroup.add(chainLines);
+        }
+
+        function applyManualToSphere() {
+            if (!threeReady) return;
+            disposeLines(statsLines); statsLines = null;
+            disposeLines(flashLines); flashLines = null;
+            const sel = new Set(state.selectedOrder);
+            numberNodes.forEach((node) => {
+                node.pulseBase = 2.5;
+                setNodeState(node, sel.has(node.number) ? 'selected' : 'normal');
+            });
+            drawChain();
+        }
+
+        // ===== Mode Thống kê: cạnh đồng xuất hiện =====
+        function freqColor(freq, minF, maxF) {
+            // cyan -> vàng -> cam đỏ theo tần suất tương đối (linewidth không dùng được trên WebGL)
+            const t = maxF === minF ? 0.5 : (freq - minF) / (maxF - minF);
+            const c1 = [0.36, 0.88, 0.90], c2 = [0.96, 0.79, 0.35], c3 = [0.93, 0.35, 0.18];
+            const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+            return t < 0.5 ? mix(c1, c2, t * 2) : mix(c2, c3, (t - 0.5) * 2);
+        }
+
+        function drawStatsEdges() {
+            if (!threeReady) return;
+            disposeLines(statsLines); statsLines = null;
+            const edges = state.stats.edgesDrawn;
+            if (!edges.length) return;
+            const freqs = edges.map((e) => e.freq);
+            const minF = Math.min(...freqs), maxF = Math.max(...freqs);
+            const pos = [], col = [];
+            edges.forEach((e) => {
+                const p1 = numberNodes[e.a - 1].basePos, p2 = numberNodes[e.b - 1].basePos;
+                pos.push(p1.x, p1.y, p1.z, p2.x, p2.y, p2.z);
+                const c = freqColor(e.freq, minF, maxF);
+                col.push(c[0], c[1], c[2], c[0], c[1], c[2]);
+            });
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+            geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+            statsLines = new THREE.LineSegments(geo,
+                new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.85 }));
+            sphereGroup.add(statsLines);
+        }
+
+        function drawFlashEdge() {
+            if (!threeReady) return;
+            disposeLines(flashLines); flashLines = null;
+            if (!state.flashPair) return;
+            const [a, b] = state.flashPair;
+            flashLines = new THREE.LineSegments(
+                new THREE.BufferGeometry().setFromPoints(
+                    [numberNodes[a - 1].basePos, numberNodes[b - 1].basePos]),
+                new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95 }));
+            sphereGroup.add(flashLines);
+        }
+
+        function applyStatsToSphere() {
+            if (!threeReady) return;
+            disposeLines(chainLines); chainLines = null;
+            const linked = new Set();
+            let maxDeg = 1;
+            state.stats.edgesDrawn.forEach((e) => {
+                linked.add(e.a); linked.add(e.b);
+                maxDeg = Math.max(maxDeg, state.stats.degree.get(e.a) || 0, state.stats.degree.get(e.b) || 0);
+            });
+            const flashSet = state.flashPair ? new Set(state.flashPair) : null;
+            numberNodes.forEach((node) => {
+                if (flashSet && flashSet.has(node.number)) {
+                    node.pulseBase = 5.2;
+                    setNodeState(node, 'selected');
+                } else if (linked.has(node.number)) {
+                    const deg = state.stats.degree.get(node.number) || 0;
+                    node.pulseBase = 3.0 + (deg / maxDeg) * 1.8;
+                    setNodeState(node, 'linked');
+                } else {
+                    node.pulseBase = 2.5;
+                    setNodeState(node, 'normal');
+                }
+            });
+            drawStatsEdges();
+            drawFlashEdge();
+        }
+
+        function applyModeToSphere() {
+            if (state.mode === 'manual') applyManualToSphere();
+            else applyStatsToSphere();
+        }
+
+        // ===== Tương tác chuột/cảm ứng: kéo xoay + click chọn (phân biệt bằng ngưỡng 6px) =====
+        function attachPointerControls(el) {
+            el.addEventListener('pointerdown', (e) => {
+                isDragging = true;
+                movedDist = 0;
+                downX = prevX = e.clientX;
+                downY = prevY = e.clientY;
+                el.setPointerCapture && e.pointerId !== undefined && el.setPointerCapture(e.pointerId);
+            });
+            el.addEventListener('pointermove', (e) => {
+                if (!isDragging) return;
+                const dx = e.clientX - prevX, dy = e.clientY - prevY;
+                prevX = e.clientX; prevY = e.clientY;
+                movedDist = Math.hypot(e.clientX - downX, e.clientY - downY);
+                targetRotY -= dx * 0.006;
+                targetRotX += dy * 0.006;
+                targetRotX = Math.max(-Math.PI / 2.2, Math.min(Math.PI / 2.2, targetRotX));
+            });
+            const endDrag = (e) => {
+                if (!isDragging) return;
+                isDragging = false;
+                if (movedDist < 6) pickSpriteAt(e.clientX, e.clientY);
+            };
+            el.addEventListener('pointerup', endDrag);
+            el.addEventListener('pointercancel', () => { isDragging = false; });
+            el.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                targetZoom += e.deltaY * 0.04;
+                targetZoom = Math.max(30, Math.min(130, targetZoom));
+            }, { passive: false });
+            window.addEventListener('resize', () => {
+                if (!threeReady) return;
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+
+        function pickSpriteAt(clientX, clientY) {
+            pointerNDC.x = (clientX / window.innerWidth) * 2 - 1;
+            pointerNDC.y = -(clientY / window.innerHeight) * 2 + 1;
+            raycaster.setFromCamera(pointerNDC, camera);
+            const hits = raycaster.intersectObjects(spriteList, false);
+            if (hits.length) toggleSelect(hits[0].object.userData.number);
+        }
+
+        let animTime = 0, lastTime = performance.now();
+        function animate(now) {
+            requestAnimationFrame(animate);
+            const dt = Math.min(0.05, (now - lastTime) * 0.001);
+            lastTime = now;
+            animTime += dt;
+            if (!isDragging && state.autoRotate) targetRotY += dt * 0.16;
+
+            if (state.flashPair && now > state.flashUntil) {
+                state.flashPair = null;
+                if (state.mode === 'stats') applyStatsToSphere();
+                else applyManualToSphere();
+            }
+
+            numberNodes.forEach((node) => {
+                if (node.state === 'selected') {
+                    const s = node.pulseBase + Math.sin(animTime * 5) * 0.45;
+                    node.sprite.scale.set(s, s, 1);
+                } else if (node.state === 'linked') {
+                    const s = node.pulseBase + Math.sin(animTime * 3.2) * 0.3;
+                    node.sprite.scale.set(s, s, 1);
+                } else {
+                    node.sprite.scale.set(2.5, 2.5, 1);
+                }
+            });
+
+            ring1.rotation.z = animTime * 0.15;
+            ring2.rotation.x = animTime * 0.12;
+            currentRotX += (targetRotX - currentRotX) * 0.08;
+            currentRotY += (targetRotY - currentRotY) * 0.08;
+            currentZoom += (targetZoom - currentZoom) * 0.08;
+            camera.position.set(
+                currentZoom * Math.sin(currentRotY) * Math.cos(currentRotX),
+                currentZoom * Math.sin(currentRotX),
+                currentZoom * Math.cos(currentRotY) * Math.cos(currentRotX));
+            camera.lookAt(0, 0, 0);
+            stars.rotation.y = animTime * 0.015;
+            renderer.render(scene, camera);
+        }
+
+        // ===== Mode Chọn tay: logic chọn số =====
+        function toggleSelect(n) {
+            const idx = state.selectedOrder.indexOf(n);
+            if (idx >= 0) {
+                state.selectedOrder.splice(idx, 1);
+                flashMsg('', true);
+            } else if (state.selectedOrder.length >= MAX_PICKS) {
+                flashMsg('Mỗi dãy tối đa ' + MAX_PICKS + ' số. Bỏ chọn một số trước khi thêm.', false);
+                return;
+            } else {
+                state.selectedOrder.push(n);
+                flashMsg('', true);
+            }
+            renderAll();
+        }
+
+        function renderGrid() {
+            const board = $('board');
+            const orderOf = new Map(state.selectedOrder.map((n, i) => [n, i + 1]));
+            board.innerHTML = '';
+            for (let n = 1; n <= NUMBERS; n++) {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'cell' + (orderOf.has(n) ? ' sel' : '');
+                b.setAttribute('aria-pressed', orderOf.has(n) ? 'true' : 'false');
+                b.setAttribute('aria-label', 'Số ' + pad(n));
+                b.innerHTML = pad(n) + (orderOf.has(n)
+                    ? '<span class="order-badge">' + orderOf.get(n) + '</span>' : '');
+                b.addEventListener('click', () => toggleSelect(n));
+                board.appendChild(b);
+            }
+            $('selCount').textContent = state.selectedOrder.length;
+        }
+
+        function renderManualDetail() {
+            const order = state.selectedOrder;
+            const enough = order.length >= MIN_PICKS;
+            $('detail-title').textContent = enough ? ('Dãy ' + order.length + ' số') : 'Chưa chọn đủ số';
+            $('detail-balls').innerHTML = order
+                .map((n) => '<div class="ball-badge">' + pad(n) + '</div>').join('');
+            const chainText = order.map(pad).join(' → ') + (state.closeLoop && enough ? ' → ' + pad(order[0]) : '');
+            $('detail-chain').textContent = enough ? chainText : '';
+            if (!enough) {
+                $('detail-chain').textContent = order.length === 1
+                    ? 'Chọn thêm ít nhất 1 số nữa để nối thành chuỗi.'
+                    : 'Click số trên cầu 3D hoặc lưới để bắt đầu chuỗi.';
+            }
+            $('btn-copy').disabled = !enough;
+            $('btn-save').disabled = !enough;
+            $('btn-undo').disabled = order.length === 0;
+            $('btn-clear').disabled = order.length === 0;
+        }
+
+        function renderSavedList() {
+            $('saved-count').textContent = state.savedLinks.length;
+            const list = $('saved-list');
+            if (!state.savedLinks.length) {
+                list.innerHTML = '<div class="empty-note">Chưa lưu chuỗi nào. Tạo chuỗi ở mode Chọn tay rồi bấm “Lưu chuỗi”.</div>';
+                return;
+            }
+            list.innerHTML = '';
+            [...state.savedLinks].reverse().forEach((link) => {
+                const row = document.createElement('div');
+                row.className = 'saved-item';
+                const chain = link.order.map(pad).join(' → ') + (link.closeLoop ? ' → ' + pad(link.order[0]) : '');
+                const nums = document.createElement('span');
+                nums.className = 'saved-nums';
+                nums.textContent = chain;
+                nums.title = link.createdAt ? new Date(link.createdAt).toLocaleString('vi-VN') : '';
+                const actions = document.createElement('span');
+                actions.className = 'saved-actions';
+                const btnLoad = document.createElement('button');
+                btnLoad.type = 'button'; btnLoad.textContent = 'Tải';
+                btnLoad.addEventListener('click', () => {
+                    state.selectedOrder = [...link.order];
+                    state.closeLoop = !!link.closeLoop;
+                    $('close-loop').checked = state.closeLoop;
+                    setMode('manual');
+                    flashMsg('Đã tải chuỗi: ' + link.order.map(pad).join(' '), true);
+                });
+                const btnDel = document.createElement('button');
+                btnDel.type = 'button'; btnDel.textContent = 'Xóa';
+                btnDel.addEventListener('click', () => {
+                    state.savedLinks = state.savedLinks.filter((l) => l.id !== link.id);
+                    persistSavedLinks();
+                    renderSavedList();
+                });
+                actions.appendChild(btnLoad);
+                actions.appendChild(btnDel);
+                row.appendChild(nums);
+                row.appendChild(actions);
+                list.appendChild(row);
+            });
+        }
+
+        async function copyChain() {
+            const text = state.selectedOrder.map(pad).join(' ');
+            try {
+                await navigator.clipboard.writeText(text);
+                flashMsg('Đã copy dãy: ' + text, true);
+            } catch (e) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                let ok = false;
+                try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+                document.body.removeChild(ta);
+                flashMsg(ok ? 'Đã copy dãy: ' + text : 'Không copy tự động được. Dãy của bạn: ' + text, ok);
+            }
+        }
+
+        // ===== Mode Thống kê: đọc lịch sử & đếm đồng xuất hiện =====
+        function loadDrawsList() {
+            let raw = [];
+            try {
+                const v = JSON.parse(localStorage.getItem(DRAWS_KEY));
+                if (Array.isArray(v)) raw = v;
+                else if (v && Array.isArray(v.draws)) raw = v.draws;
+            } catch (e) { raw = []; }
+            const cleaned = [];
+            raw.forEach((d) => {
+                // Power 6/55 has main:[6] and special:n
+                const nums = d && Array.isArray(d.main) ? [...d.main] : null;
+                if (!nums) return;
+                const sp = d && Number.isInteger(d.special) ? d.special : null;
+                const valid = [...new Set(nums.filter((n) => Number.isInteger(n) && n >= 1 && n <= NUMBERS))]
+                    .sort((a, b) => a - b);
+                if (sp && sp >= 1 && sp <= NUMBERS && !valid.includes(sp)) valid.push(sp);
+                if (valid.length >= 2) cleaned.push(valid);
+            });
+            return cleaned;
+        }
+
+        async function loadRealDraws() {
+            const cleaned = [];
+            try {
+                const res = await fetch('data/results.json', { cache: 'no-store' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+                const vietlott = data.vietlott || {};
+                Object.values(vietlott).forEach(day => {
+                    const arr = day.power655;
+                    if (Array.isArray(arr)) {
+                        arr.forEach(d => {
+                            const nums = d && Array.isArray(d.numbers) ? [...d.numbers] : null;
+                            const sp = d && Number.isInteger(d.special) ? d.special : null;
+                            if (!nums) return;
+                            const valid = [...new Set(nums.filter((n) => Number.isInteger(n) && n >= 1 && n <= NUMBERS))]
+                                .sort((a, b) => a - b);
+                            if (sp && sp >= 1 && sp <= NUMBERS && !valid.includes(sp)) valid.push(sp);
+                            if (valid.length >= 2) cleaned.push(valid);
+                        });
+                    }
+                });
+            } catch (e) {
+                console.warn('Không nạp được data/results.json:', e);
+            }
+            return cleaned;
+        }
+
+        async function computeStats() {
+            const st = state.stats;
+            const src = $('src-sel').value;
+            if (src === 'real') {
+                st.draws = await loadRealDraws();
+            } else {
+                st.draws = loadDrawsList();
+            }
+            st.loaded = st.draws.length;
+            const winVal = $('win-sel').value;
+            const windowDraws = winVal === 'all' ? st.draws : st.draws.slice(-Number(winVal));
+            st.windowCount = windowDraws.length;
+
+            const pairMap = new Map();
+            windowDraws.forEach((nums) => {
+                for (let i = 0; i < nums.length; i++) {
+                    for (let j = i + 1; j < nums.length; j++) {
+                        const key = nums[i] * 100 + nums[j];
+                        pairMap.set(key, (pairMap.get(key) || 0) + 1);
+                    }
+                }
+            });
+            st.edgesAll = [...pairMap.entries()]
+                .map(([key, freq]) => ({ a: Math.floor(key / 100), b: key % 100, freq }));
+            st.edgesAll.sort((x, y) => y.freq - x.freq || x.a - y.a || x.b - y.b);
+            st.maxFreq = st.edgesAll.length ? st.edgesAll[0].freq : 0;
+
+            // Chuẩn hóa slider theo dữ liệu
+            const range = $('freq-range');
+            range.max = Math.max(2, st.maxFreq);
+            range.min = 2;
+            if (st.minFreq > Number(range.max)) st.minFreq = Number(range.max);
+            if (st.minFreq < 2) st.minFreq = 2;
+            range.value = st.minFreq;
+            $('freq-value').textContent = st.minFreq;
+
+            applyStatsFilter();
+        }
+
+        function applyStatsFilter() {
+            const st = state.stats;
+            const filtered = st.edgesAll.filter((e) => e.freq >= st.minFreq);
+            st.edgesFiltered = filtered.length;
+            st.edgesDrawn = filtered.slice(0, MAX_EDGE_DRAWN);
+            st.degree = new Map();
+            st.edgesDrawn.forEach((e) => {
+                st.degree.set(e.a, (st.degree.get(e.a) || 0) + 1);
+                st.degree.set(e.b, (st.degree.get(e.b) || 0) + 1);
+            });
+            state.flashPair = null;
+            renderStatsMeta();
+            renderStatsDetail();
+            if (state.mode === 'stats') applyStatsToSphere();
+        }
+
+        function renderStatsMeta() {
+            const st = state.stats;
+            const winLabel = $('win-sel').selectedOptions[0].textContent;
+            const srcLabel = $('src-sel').selectedOptions[0].textContent;
+            $('stats-meta').textContent = st.loaded === 0
+                ? 'Chưa có kỳ quay nào được lưu.'
+                : 'Đã đọc ' + st.loaded + ' kỳ (' + srcLabel + ') • Cửa sổ: ' + winLabel + ' (' + st.windowCount + ' kỳ) • '
+                + 'Đang vẽ ' + st.edgesDrawn.length + ' cạnh'
+                + (st.edgesFiltered > MAX_EDGE_DRAWN ? ' (cắt từ ' + st.edgesFiltered + ' cạnh đạt ngưỡng — tăng ngưỡng để lọc bớt)' : '')
+                + ' với ngưỡng ≥ ' + st.minFreq + ' lần.';
+        }
+
+        function renderStatsDetail() {
+            const st = state.stats;
+            const hasData = st.loaded > 0;
+            $('stats-empty').style.display = hasData ? 'none' : 'block';
+            $('stats-title').textContent = hasData
+                ? (st.edgesFiltered ? st.edgesFiltered + ' cặp cùng về' : 'Không cặp nào đạt ngưỡng')
+                : 'Chưa có dữ liệu';
+            $('stats-detail-meta').textContent = hasData
+                ? 'Top cặp đồng xuất hiện trong cửa sổ kỳ đã chọn (click để nhấp nháy trên cầu):'
+                : '';
+            const list = $('pair-list');
+            list.innerHTML = '';
+            if (hasData && st.edgesFiltered === 0) {
+                list.innerHTML = '<div class="empty-note">Không cặp nào cùng về ≥ ' + st.minFreq + ' lần. Hãy giảm ngưỡng.</div>';
+            }
+            st.edgesAll.filter((e) => e.freq >= st.minFreq).slice(0, 15).forEach((e) => {
+                const row = document.createElement('div');
+                row.className = 'pair-item';
+                row.innerHTML = '<span class="pair-nums">' + pad(e.a) + ' — ' + pad(e.b) + '</span>'
+                    + '<span class="pair-freq">cùng về ' + e.freq + ' lần</span>';
+                row.addEventListener('click', () => {
+                    state.flashPair = [e.a, e.b];
+                    state.flashUntil = performance.now() + 1800;
+                    if (state.mode === 'stats') applyStatsToSphere();
+                });
+                list.appendChild(row);
+            });
+        }
+
+        // ===== Chuyển mode & render tổng =====
+        function setMode(mode) {
+            state.mode = mode;
+            $('tab-manual').classList.toggle('active', mode === 'manual');
+            $('tab-stats').classList.toggle('active', mode === 'stats');
+            $('manual-controls').style.display = mode === 'manual' ? '' : 'none';
+            $('stats-controls').style.display = mode === 'stats' ? '' : 'none';
+            $('detail-manual').style.display = mode === 'manual' ? '' : 'none';
+            $('detail-stats').style.display = mode === 'stats' ? '' : 'none';
+            renderAll();
+        }
+
+        function renderAll() {
+            renderGrid();
+            renderManualDetail();
+            renderStatsMeta();
+            if (state.mode === 'stats') renderStatsDetail();
+            applyModeToSphere();
+        }
+
+        // ===== Gắn sự kiện UI =====
+        $('tab-manual').addEventListener('click', () => setMode('manual'));
+        $('tab-stats').addEventListener('click', () => setMode('stats'));
+        $('btn-undo').addEventListener('click', () => {
+            state.selectedOrder.pop();
+            flashMsg('', true);
+            renderAll();
+        });
+        $('btn-clear').addEventListener('click', () => {
+            state.selectedOrder = [];
+            flashMsg('', true);
+            renderAll();
+        });
+        $('close-loop').addEventListener('change', (e) => {
+            state.closeLoop = e.target.checked;
+            renderAll();
+        });
+        $('btn-copy').addEventListener('click', copyChain);
+        $('btn-save').addEventListener('click', () => {
+            if (state.selectedOrder.length < MIN_PICKS) return;
+            state.savedLinks.push({
+                id: String(Date.now()) + Math.random(),
+                createdAt: new Date().toISOString(),
+                order: [...state.selectedOrder],
+                closeLoop: state.closeLoop
+            });
+            state.savedLinks = state.savedLinks.slice(-MAX_SAVED);
+            persistSavedLinks();
+            renderSavedList();
+            flashMsg('Đã lưu chuỗi: ' + state.selectedOrder.map(pad).join(' '), true);
+        });
+        $('btn-random').addEventListener('click', () => {
+            const k = Number($('random-count').value);
+            state.selectedOrder = shuffle(Array.from({ length: NUMBERS }, (_, i) => i + 1)).slice(0, k);
+            setMode('manual');
+            flashMsg('Đã tạo chuỗi ngẫu nhiên ' + k + ' số. Click số để chỉnh lại thứ tự.', true);
+        });
+        $('btn-reset-cam').addEventListener('click', () => {
+            targetRotY = CAM_HOME.rotY;
+            targetRotX = CAM_HOME.rotX;
+            targetZoom = CAM_HOME.zoom;
+        });
+        $('btn-autorotate').addEventListener('click', (e) => {
+            state.autoRotate = !state.autoRotate;
+            e.currentTarget.textContent = '🔄 Tự xoay: ' + (state.autoRotate ? 'BẬT' : 'TẮT');
+        });
+        $('win-sel').addEventListener('change', () => { computeStats(); renderAll(); });
+        $('src-sel').addEventListener('change', () => { computeStats(); renderAll(); });
+        $('freq-range').addEventListener('input', (e) => {
+            state.stats.minFreq = Number(e.target.value);
+            $('freq-value').textContent = e.target.value;
+            applyStatsFilter();
+        });
+        $('btn-reload-stats').addEventListener('click', () => {
+            computeStats();
+            renderAll();
+            flashStatsMsg(state.stats.loaded
+                ? 'Đã đọc lại ' + state.stats.loaded + ' kỳ.'
+                : 'Vẫn chưa có dữ liệu. Hãy quay vài kỳ ở lotttery_draw_power_655.html trước, hoặc chọn nguồn "Thực tế".',
+                state.stats.loaded > 0);
+        });
+
+        // ===== Khởi tạo =====
+        initThree();
+        computeStats();
+        renderSavedList();
+        renderAll();
+    </script>
+</body>
+
+</html>

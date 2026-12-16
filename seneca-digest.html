@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seneca Digest — Tiêu hóa kiến thức mỗi ngày</title>
+<meta name="description" content="Đọc sâu mỗi ngày: tối đa 3 mảnh ghép tri thức, viết chiêm nghiệm trước khi lưu trữ.">
+<meta name="theme-color" content="#1c1917">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Seneca">
+<link rel="manifest" href="seneca-manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#faf9f6; --card:#fffdf9; --ink:#1c1917; --muted:#78716c; --faint:#a8a29e;
+    --line:#e7e2d9; --line-strong:#d6cfc0; --accent:#8a6d3b; --accent-soft:#f3ecdd;
+    --ok:#3f7d4e; --ok-bg:#eef6ef; --bad:#b42318; --bad-bg:#fdf0ef;
+    --warn:#97690a; --warn-bg:#fdf6e3;
+    --shadow:0 1px 2px rgba(28,25,23,.04), 0 12px 32px -18px rgba(28,25,23,.18);
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.6;
+    padding:32px 16px 64px;
+    background-image:radial-gradient(720px 360px at 50% -80px, #fffdf9 0%, transparent 70%);
+  }
+  .wrap{max-width:672px;margin:0 auto}
+  a{color:var(--accent)}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+  header{text-align:center;margin-bottom:8px}
+  .back{display:inline-block;font-size:.82rem;color:var(--muted);text-decoration:none;margin-bottom:14px}
+  .back:hover{color:var(--ink);text-decoration:underline}
+  h1{font-family:'Lora',Georgia,serif;font-size:2.15rem;font-weight:600;letter-spacing:.2px;line-height:1.2}
+  h1 .dot{color:var(--accent)}
+  .tagline{color:var(--muted);font-size:.95rem;margin-top:8px}
+  .rule{width:44px;height:2px;background:var(--accent);margin:18px auto 0;border-radius:2px}
+
+  .notice{
+    display:none;margin:18px 0 0;padding:10px 14px;border:1px solid var(--line-strong);
+    background:var(--accent-soft);border-radius:10px;font-size:.85rem;color:#6b5722;
+  }
+  .notice.show{display:block}
+  .toast{
+    min-height:1.5em;margin-top:14px;font-size:.9rem;font-weight:500;text-align:center;
+    padding:8px 12px;border-radius:10px;border:1px solid transparent;opacity:0;transition:opacity .25s;
+  }
+  .toast.show{opacity:1}
+  .toast.ok{background:var(--ok-bg);border-color:#cfe3d3;color:var(--ok)}
+  .toast.bad{background:var(--bad-bg);border-color:#f3d2cd;color:var(--bad)}
+  .toast.warn{background:var(--warn-bg);border-color:#ecd9a8;color:var(--warn)}
+
+  section{margin-top:38px}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .sec-head h2{font-family:'Lora',Georgia,serif;font-size:1.3rem;font-weight:600}
+  .sec-head .sub{color:var(--muted);font-size:.85rem}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:26px 24px;
+  }
+
+  /* Daily Spark */
+  .cat{font-size:.75rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+  .quote{
+    font-family:'Lora',Georgia,serif;font-size:1.42rem;line-height:1.5;font-weight:500;
+    border-left:3px solid var(--accent);padding-left:16px;
+  }
+  .author{margin-top:12px;color:var(--muted);font-size:.92rem;font-style:italic;font-family:'Lora',Georgia,serif}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .tag{font-size:.78rem;background:var(--accent-soft);color:#6b5722;border-radius:999px;padding:2px 10px;font-weight:500}
+  .prompt{margin-top:16px;font-size:.95rem;color:#44403c;font-style:italic;font-family:'Lora',Georgia,serif}
+  .badge{
+    display:none;margin-top:12px;font-size:.78rem;font-weight:600;color:var(--ok);
+    background:var(--ok-bg);border:1px solid #cfe3d3;border-radius:999px;padding:3px 11px;width:fit-content;
+  }
+  .badge.show{display:inline-block}
+  label.flabel{display:block;font-size:.82rem;font-weight:600;color:var(--muted);margin:20px 0 7px;letter-spacing:.02em}
+  label.flabel:first-of-type{margin-top:20px}
+  textarea,input[type="text"],select{
+    width:100%;background:#fff;color:var(--ink);border:1px solid var(--line-strong);
+    border-radius:10px;padding:10px 12px;font:inherit;font-size:.95rem;
+  }
+  textarea{min-height:96px;resize:vertical;line-height:1.6}
+  textarea::placeholder,input::placeholder{color:var(--faint)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  button{
+    font:inherit;font-size:.92rem;font-weight:600;cursor:pointer;border-radius:10px;
+    padding:10px 18px;border:1px solid var(--ink);background:var(--ink);color:#fff;
+    transition:filter .15s, transform .1s;
+  }
+  button:hover:not(:disabled){filter:brightness(1.25)}
+  button:active:not(:disabled){transform:translateY(1px)}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  button.ghost{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+  button.ghost:hover:not(:disabled){background:var(--accent-soft);filter:none}
+  button.danger{background:transparent;color:var(--bad);border-color:#e8c4bf}
+  button.danger:hover:not(:disabled){background:var(--bad-bg);filter:none}
+  button.small{padding:6px 12px;font-size:.82rem;border-radius:8px}
+
+  /* Anti-hoarding */
+  .counter{font-size:.85rem;font-weight:600;color:var(--muted)}
+  .counter b{color:var(--accent);font-size:1rem}
+  .counter.full b{color:var(--bad)}
+  .limit-warn{
+    display:none;margin-top:14px;padding:10px 14px;border-radius:10px;font-size:.88rem;
+    background:var(--warn-bg);border:1px solid #ecd9a8;color:var(--warn);
+  }
+  .limit-warn.show{display:block}
+  .hint{font-size:.8rem;color:var(--faint);margin-top:6px}
+
+  /* Library */
+  .search{margin-bottom:16px}
+  .note-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px;margin-bottom:14px}
+  .note-card blockquote{
+    font-family:'Lora',Georgia,serif;font-size:1.08rem;line-height:1.55;font-weight:500;
+    border-left:3px solid var(--line-strong);padding-left:14px;
+  }
+  .note-meta{margin-top:8px;font-size:.85rem;color:var(--muted)}
+  .note-body{margin-top:12px;font-size:.95rem;color:#292524;white-space:pre-wrap}
+  .note-body .who{font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:4px}
+  .note-card .row{margin-top:14px}
+  .empty{
+    border:1px dashed var(--line-strong);border-radius:var(--radius);padding:30px 20px;
+    text-align:center;color:var(--muted);font-size:.92rem;background:transparent;
+  }
+  .edit-area{margin-top:12px}
+  .edit-area textarea{min-height:84px}
+
+  /* Cross-Connection (GĐ2) */
+  .cross-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .cross-note{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:#fff}
+  .cross-note blockquote{font-family:'Lora',Georgia,serif;font-size:1.02rem;line-height:1.55;font-weight:500;border-left:3px solid var(--line-strong);padding-left:12px}
+  .cross-note .note-body{font-size:.9rem}
+  .cross-link{text-align:center;color:var(--accent);font-family:'Lora',Georgia,serif;font-size:1.3rem;line-height:1;margin:14px 0 2px}
+  .conn-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px;margin-bottom:14px}
+  .conn-card blockquote{font-family:'Lora',Georgia,serif;font-size:1rem;line-height:1.55;font-weight:500;border-left:3px solid var(--line-strong);padding-left:12px;margin-bottom:6px}
+  .st-badge{font-size:.72rem;font-weight:600;border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:middle}
+  .st-ok{background:var(--ok-bg);border:1px solid #cfe3d3;color:var(--ok)}
+  .st-gone{background:var(--bad-bg);border:1px solid #f3d2cd;color:var(--bad)}
+
+  /* Data toolbar */
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .toolbar select{width:auto;flex:1;min-width:180px}
+  .toolbar .sep{flex-basis:100%;height:0}
+  footer{margin-top:48px;text-align:center;color:var(--faint);font-size:.8rem;line-height:1.7}
+
+  @media (max-width:600px){
+    body{padding:22px 12px 48px}
+    h1{font-size:1.75rem}
+    .quote{font-size:1.22rem}
+    .card,.note-card{padding:20px 16px}
+    .row button,.toolbar button{flex:1}
+    .toolbar select{flex-basis:100%}
+    .cross-pair{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <a class="back" href="index.html">← Về trang chủ Warehouse 3D</a>
+    <h1>Seneca Digest<span class="dot">.</span></h1>
+    <p class="tagline">Tiêu hóa kiến thức mỗi ngày — tối đa 3 mảnh ghép, viết ra góc nhìn của mình trước khi lưu trữ.</p>
+    <div class="rule"></div>
+  </header>
+
+  <div id="seedNotice" class="notice" role="note"></div>
+  <div id="updateNotice" class="notice" role="note">
+    <span>Có phiên bản Seneca Digest mới.</span>
+    <button type="button" class="small ghost" id="btnSwReload" style="margin-left:8px">Tải lại</button>
+  </div>
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <!-- FR-02: Daily Spark -->
+  <section aria-labelledby="sparkTitle">
+    <div class="sec-head">
+      <h2 id="sparkTitle">Mảnh ghép hôm nay</h2>
+      <button type="button" class="ghost small" id="btnShuffle">Đổi trích dẫn khác</button>
+    </div>
+    <div class="card">
+      <div id="sparkBody">
+        <p>Đang nạp trích dẫn…</p>
+      </div>
+      <span id="sparkBadge" class="badge">Đã chiêm nghiệm trước đó</span>
+      <label class="flabel" for="sparkNote">Chiêm nghiệm / hành động của bạn *</label>
+      <textarea id="sparkNote" placeholder="Viết ra góc nhìn của bạn trước khi lưu… Điều này chạm tới bạn ra sao? Bạn sẽ làm gì khác đi?"></textarea>
+      <div class="row">
+        <button type="button" id="btnSaveSpark">Lưu tiêu hóa</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FR-03: Thêm trích dẫn mới, chống bội thực -->
+  <section aria-labelledby="addTitle">
+    <div class="sec-head">
+      <h2 id="addTitle">Thêm trích dẫn mới</h2>
+      <span class="counter" id="dailyCounter"><b>0/3</b> hôm nay</span>
+    </div>
+    <div class="card">
+      <label class="flabel" for="addQuote">Nội dung trích dẫn *</label>
+      <textarea id="addQuote" placeholder="Dán trích dẫn bạn muốn tiêu hóa hôm nay…"></textarea>
+
+      <label class="flabel" for="addAuthor">Tác giả / nguồn</label>
+      <input type="text" id="addAuthor" placeholder="Khuyết danh">
+
+      <label class="flabel" for="addTags">Thẻ chủ đề</label>
+      <input type="text" id="addTags" placeholder="bình thản, đọc sâu, thời gian">
+      <p class="hint">Ngăn cách bằng dấu phẩy. Ký tự # ở đầu thẻ sẽ tự được bỏ.</p>
+
+      <label class="flabel" for="addNote">Chiêm nghiệm / hành động của bạn *</label>
+      <textarea id="addNote" placeholder="Không lưu trích dẫn thô — hãy viết suy ngẫm của bạn trước khi lưu."></textarea>
+
+      <div id="limitWarn" class="limit-warn">Bạn đã thêm đủ <b>3/3</b> trích dẫn mới hôm nay. Hãy tập trung tiêu hóa các ghi chú hiện có — sửa lại, đọc lại, hoặc tìm kiếm trong thư viện. (Cập nhật một trích dẫn đã có vẫn được phép.)</div>
+
+      <div class="row">
+        <button type="button" id="btnAddQuote">Thêm &amp; tiêu hóa</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FR-04: Thư viện đã tiêu hóa -->
+  <section aria-labelledby="libTitle">
+    <div class="sec-head">
+      <h2 id="libTitle">Kho đã tiêu hóa</h2>
+      <span class="sub" id="libCount"></span>
+    </div>
+    <div class="search">
+      <input type="text" id="searchInput" placeholder="Tìm trong trích dẫn, tác giả, chiêm nghiệm, thẻ…" aria-label="Tìm kiếm trong thư viện">
+    </div>
+    <div id="library"></div>
+  </section>
+
+  <!-- GĐ2: Kết nối chéo (Cross-Connection) -->
+  <section aria-labelledby="crossTitle">
+    <div class="sec-head">
+      <h2 id="crossTitle">Kết nối chéo</h2>
+      <span class="sub" id="crossCount"></span>
+    </div>
+    <div class="card">
+      <p style="color:var(--muted);font-size:.92rem;margin-bottom:16px">Hai ghi chú đã tiêu hóa được đặt cạnh nhau — hãy viết một câu tìm ra điểm giao thoa giữa hai ý tưởng đó.</p>
+      <div id="crossBody">
+        <p>Đang nạp…</p>
+      </div>
+      <div id="crossForm">
+        <label class="flabel" for="crossReflection">Điểm giao thoa của hai ý tưởng này là gì? *</label>
+        <textarea id="crossReflection" placeholder="Viết một câu nối hai ghi chú trên lại với nhau…"></textarea>
+        <div class="row">
+          <button type="button" class="ghost" id="btnCrossShuffle">Ghép cặp khác</button>
+          <button type="button" id="btnCrossSave">Lưu điểm giao thoa</button>
+        </div>
+        <p class="hint">Ghép cặp khác và lưu điểm giao thoa không tính vào hạn mức 3 trích dẫn mới mỗi ngày.</p>
+      </div>
+    </div>
+    <div id="crossList" style="margin-top:16px"></div>
+  </section>
+
+  <!-- FR-05: Nhập / xuất dữ liệu -->
+  <section aria-labelledby="dataTitle">
+    <div class="sec-head">
+      <h2 id="dataTitle">Dữ liệu của bạn</h2>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <select id="importDest" aria-label="Đích đến khi nhập JSON">
+          <option value="pool">Nhập vào: Kho trích dẫn gợi ý (Daily Spark)</option>
+          <option value="library">Nhập vào: Kho đã tiêu hóa (khôi phục backup)</option>
+        </select>
+        <button type="button" class="ghost" id="btnImport">Nhập JSON</button>
+        <input type="file" id="fileInput" accept=".json,application/json" hidden>
+        <div class="sep"></div>
+        <button type="button" class="ghost" id="btnExportJson">Tải JSON (sao lưu)</button>
+        <button type="button" id="btnExportMd">Xuất .MD</button>
+        <button type="button" class="ghost" id="btnSyncBot">Đồng bộ từ Bot</button>
+      </div>
+      <p class="hint" style="margin-top:12px">Tải JSON để sao lưu toàn bộ ghi chú đã tiêu hóa (điểm giao thoa ở mục Kết nối chéo không nằm trong file JSON này — chúng chỉ xuất hiện khi Xuất .MD). Xuất .MD để dán vào Obsidian hoặc Notion. Nhập JSON bỏ qua các trích dẫn đã tồn tại (giữ bản cũ).</p>
+    </div>
+  </section>
+
+  <footer>
+    Seneca Digest · Dữ liệu lưu cục bộ trên trình duyệt (localStorage) — hãy Tải JSON để sao lưu.<br>
+    Nguồn trích dẫn gợi ý: <code>data/seneca-quotes.json</code>
+  </footer>
+</div>
+
+<script>
+'use strict';
+/* ============================================================
+   Seneca Digest — FR-01..FR-05 (xem docs/digests.md)
+   LƯU Ý ĐỒNG BỘ SEED: EMBEDDED_SEED bên dưới là bản sao của
+   data/seneca-quotes.json (cùng nội dung, cùng thứ tự/id).
+   Sửa seed ở một nơi bắt buộc sửa ở cả hai nơi.
+   ============================================================ */
+const EMBEDDED_SEED = [
+  {"id":1,"category":"Tư duy Bình thản","quote":"Ta không bị khuấy động bởi chính sự việc, mà bởi cách ta nhìn nhận sự việc.","author":"Epictetus","reflection_prompt":"Một sự việc gần đây khiến bạn khó chịu — phần nào thuộc về sự việc, phần nào thuộc về cách bạn diễn giải nó?","tags":["bình thản","nhận thức","stoic"]},
+  {"id":2,"category":"Thời gian","quote":"Không phải ta có quá ít thời gian, mà là ta lãng phí quá nhiều thời gian.","author":"Seneca","reflection_prompt":"Hôm nay bạn đã để thời gian trôi vào đâu một cách vô thức? Nếu thu hồi lại, bạn sẽ dùng 30 phút đó cho điều gì?","tags":["thời gian","tập trung","kỷ luật"]},
+  {"id":3,"category":"Khó khăn","quote":"Khó khăn là chất liệu mà tâm trí mạnh mẽ rèn nên sức mạnh của mình.","author":"Seneca","reflection_prompt":"Một khó khăn hiện tại có thể dạy bạn điều gì mà ngày thuận lợi không dạy được?","tags":["khó khăn","trưởng thành","bền bỉ"]},
+  {"id":4,"category":"Đọc sâu","quote":"Đọc nhiều sách không khiến ta uyên bác; đọc kỹ và suy ngẫm mới khiến ta hiểu.","author":"Seneca","reflection_prompt":"Lần gần nhất bạn đọc chậm lại một đoạn và viết ra suy nghĩ của mình là khi nào?","tags":["đọc sâu","học tập","suy ngẫm"]},
+  {"id":5,"category":"Tư duy Bình thản","quote":"Hãy tập quen với những điều có thể xảy ra, để khi chúng đến, tâm không còn hoảng loạn.","author":"Seneca","reflection_prompt":"Điều tệ nhất có thể xảy ra trong tuần này là gì — và nếu nó xảy ra, bước đầu tiên hợp lý nhất của bạn là gì?","tags":["bình thản","chuẩn bị","lo âu"]},
+  {"id":6,"category":"Hành động","quote":"Hành động nhỏ hôm nay đáng giá hơn ý định lớn để ngày mai.","author":"Marcus Aurelius","reflection_prompt":"Một việc nhỏ bạn cứ hẹn ngày mai là gì? Làm bước nhỏ nhất của nó trong 10 phút tới.","tags":["hành động","thói quen","trì hoãn"]},
+  {"id":7,"category":"Thời gian","quote":"Chúng ta đều phàn nàn thời gian quá ngắn, nhưng sống như thể thời gian là vô hạn.","author":"Seneca","reflection_prompt":"Nếu chỉ còn một tháng, bạn sẽ thôi làm điều gì đầu tiên — và vì sao còn giữ nó đến giờ?","tags":["thời gian","ưu tiên","sinh tử"]},
+  {"id":8,"category":"Tư duy Bình thản","quote":"Đừng giải thích triết lý khoe khoang; hãy sống nó, để người khác thấy qua cách ta hành xử.","author":"Epictetus","reflection_prompt":"Có điều gì bạn biết rất rõ nhưng chưa sống đúng với nó không?","tags":["bình thản","thực hành","khiêm nhường"]},
+  {"id":9,"category":"Khó khăn","quote":"Vận may không cứu được người không biết chèo thuyền khi trời lặng.","author":"Seneca","reflection_prompt":"Trong lúc thuận lợi, bạn đã chuẩn bị gì cho lúc khó khăn tiếp theo?","tags":["chuẩn bị","khó khăn","vận mệnh"]},
+  {"id":10,"category":"Đọc sâu","quote":"Lựa chọn vài cuốn sách thực sự nuôi dưỡng tâm trí, rồi nghiền ngẫm chúng, hơn là lướt qua ngàn cuốn.","author":"Seneca","reflection_prompt":"Một cuốn sách bạn quay lại nhiều lần là cuốn nào? Nó dạy bạn điều gì mỗi lần đọc lại?","tags":["đọc sâu","chọn lọc","tiêu hóa kiến thức"]},
+  {"id":11,"category":"Hành động","quote":"Làm tốt việc trước mắt, đừng đòi hỏi cả thế giới phải hoàn hảo cùng lúc.","author":"Marcus Aurelius","reflection_prompt":"Việc trước mắt của bạn hôm nay là gì? Bạn có đang né nó bằng những việc khác?","tags":["hành động","hiện tại","tập trung"]},
+  {"id":12,"category":"Tư duy Bình thản","quote":"Người tự do là người không bị làm nô lệ bởi ham muốn của chính mình.","author":"Epictetus","reflection_prompt":"Một ham muốn hay thói quen nào đang điều khiển bạn nhiều hơn bạn điều khiển nó?","tags":["tự do","ham muốn","kỷ luật"]},
+  {"id":13,"category":"Khó khăn","quote":"Đừng cầu mong một cuộc đời dễ dàng; hãy cầu mình đủ cứng cáp cho một cuộc đời khó.","author":"Seneca","reflection_prompt":"Một năng lực bạn muốn rèn qua khó khăn — mình luyện nó bằng hành động cụ thể nào tuần này?","tags":["khó khăn","bản lĩnh","trưởng thành"]},
+  {"id":14,"category":"Đọc sâu","quote":"Viết ra điều đã đọc là cách biến kiến thức của người khác thành của chính mình.","author":"Seneca","reflection_prompt":"Điều bạn đọc hôm nay, nếu phải viết lại bằng lời của mình trong 3 câu, sẽ là gì?","tags":["đọc sâu","ghi chép","suy ngẫm"]},
+  {"id":15,"category":"Thời gian","quote":"Mỗi ngày là một món quà được trao trọn vẹn; dùng hay phí đều do ta chọn.","author":"Marcus Aurelius","reflection_prompt":"Nếu hôm nay là ngày được trao trọn vẹn, bạn muốn cuối ngày tự hào vì điều gì nhất?","tags":["thời gian","hiện tại","biết ơn"]},
+  {"id":16,"category":"Tư duy Bình thản","quote":"Chuyện của người khác ồn ào bao nhiêu cũng không quan trọng; chuyện của tâm mình mới đáng giữ yên.","author":"Marcus Aurelius","reflection_prompt":"Gần đây bạn đã bị kéo vào chuyện của ai và đánh mất sự yên tĩnh của mình ra sao?","tags":["bình thản","ranh giới","chú ý"]},
+  {"id":17,"category":"Hành động","quote":"Muốn thay đổi kết quả, trước hết hãy thay đổi thói quen hằng ngày tạo ra kết quả đó.","author":"Seneca","reflection_prompt":"Kết quả bạn không hài lòng đang được nuôi bởi thói quen hằng ngày nào?","tags":["hành động","thói quen","kỷ luật"]},
+  {"id":18,"category":"Khó khăn","quote":"Cây cứng cáp nhờ gió; con người cứng cáp nhờ nghịch cảnh được nhìn thẳng.","author":"Seneca","reflection_prompt":"Một nghịch cảnh trong quá khứ đã âm thầm làm bạn cứng cáp hơn theo cách nào?","tags":["khó khăn","bền bỉ","trưởng thành"]}
+];
+
+const LS_NOTES = 'seneca_digest_notes_v1';
+const LS_POOL  = 'seneca_digest_custom_pool_v1';
+const LS_DAILY = 'seneca_digest_daily_v1';
+const LS_CONNECTIONS = 'seneca_digest_connections_v1';
+const DAILY_LIMIT = 3;
+const DEFAULT_AUTHOR = 'Khuyết danh';
+
+/* GĐ4: cấu hình Bot Telegram (Cloudflare Worker). Để trống = tắt đồng bộ.
+   LƯU Ý BẢO MẬT: token nằm trong JS tĩnh nên không phải bí mật tuyệt đối —
+   ai xem source đều thấy. Nó chỉ là capability-token kéo hàng đợi của chính chủ;
+   xoay token = đổi secret trên Worker + sửa hằng số này + deploy lại (xem
+   cloudflare/seneca-bot/README.md). Chỉ điền khi Worker đã deploy thật. */
+let BOT_SYNC_URL = '';
+let BOT_SYNC_TOKEN = '';
+
+let pool = [];            // seed + custom pool đã gộp, chống trùng theo quote.trim()
+let notes = [];           // DigestedNoteItem[]
+let daily = { date: '', count: 0 };
+let currentQuote = null;  // trích dẫn Daily Spark đang hiển thị
+let searchTerm = '';
+let editingId = null;
+let connections = [];          // CrossConnectionItem[] (GĐ2)
+let currentPair = null;        // {aId, bId} cặp đang hiển thị ở Kết nối chéo
+let editingConnectionId = null;
+
+const $ = id => document.getElementById(id);
+const els = {
+  toast: $('toast'), seedNotice: $('seedNotice'),
+  updateNotice: $('updateNotice'), btnSwReload: $('btnSwReload'),
+  sparkBody: $('sparkBody'), sparkBadge: $('sparkBadge'), sparkNote: $('sparkNote'),
+  btnShuffle: $('btnShuffle'), btnSaveSpark: $('btnSaveSpark'),
+  dailyCounter: $('dailyCounter'), limitWarn: $('limitWarn'),
+  addQuote: $('addQuote'), addAuthor: $('addAuthor'), addTags: $('addTags'), addNote: $('addNote'),
+  btnAddQuote: $('btnAddQuote'),
+  searchInput: $('searchInput'), library: $('library'), libCount: $('libCount'),
+  crossBody: $('crossBody'), crossForm: $('crossForm'), crossReflection: $('crossReflection'),
+  btnCrossShuffle: $('btnCrossShuffle'), btnCrossSave: $('btnCrossSave'),
+  crossList: $('crossList'), crossCount: $('crossCount'),
+  importDest: $('importDest'), btnImport: $('btnImport'), fileInput: $('fileInput'),
+  btnExportJson: $('btnExportJson'), btnExportMd: $('btnExportMd'), btnSyncBot: $('btnSyncBot')
+};
+
+/* ---------- helpers: ngày tháng ---------- */
+function pad2(n){ return String(n).padStart(2, '0'); }
+function todayKey(){
+  const d = new Date();
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+function formatDateVN(date){
+  return (date || new Date()).toLocaleDateString('vi-VN');
+}
+
+/* ---------- helpers: localStorage an toàn ---------- */
+function safeParseLS(key, fallback){
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw === null) return fallback;
+    return JSON.parse(raw);
+  } catch (e) { return fallback; }
+}
+function saveLS(key, value){
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch (e) {
+    showToast('Không lưu được — bộ nhớ trình duyệt đầy hoặc bị chặn.', 'bad');
+    return false;
+  }
+}
+function loadNotes(){
+  const v = safeParseLS(LS_NOTES, []);
+  notes = Array.isArray(v) ? v.filter(n => n && typeof n.quote === 'string' && n.quote.trim()) : [];
+}
+function saveNotes(){ return saveLS(LS_NOTES, notes); }
+function loadCustomPool(){
+  const v = safeParseLS(LS_POOL, []);
+  return Array.isArray(v) ? v.filter(isValidQuoteItem) : [];
+}
+function saveCustomPool(custom){ return saveLS(LS_POOL, custom); }
+function loadDaily(){
+  const v = safeParseLS(LS_DAILY, null);
+  const today = todayKey();
+  if (v && typeof v === 'object' && v.date === today && Number.isFinite(v.count)) {
+    daily = { date: today, count: Math.max(0, Math.floor(v.count)) };
+  } else {
+    daily = { date: today, count: 0 };
+    saveLS(LS_DAILY, daily); // reset ngay khi sang ngày mới
+  }
+}
+function saveDaily(){ return saveLS(LS_DAILY, daily); }
+function isValidConnection(c){
+  return !!(c && typeof c === 'object' && Number.isFinite(c.id)
+    && Number.isFinite(c.noteIdA) && Number.isFinite(c.noteIdB)
+    && typeof c.quoteA === 'string' && c.quoteA.trim()
+    && typeof c.quoteB === 'string' && c.quoteB.trim()
+    && typeof c.reflection === 'string');
+}
+function loadConnections(){
+  const v = safeParseLS(LS_CONNECTIONS, []);
+  connections = Array.isArray(v) ? v.filter(isValidConnection) : [];
+}
+function saveConnections(){ return saveLS(LS_CONNECTIONS, connections); }
+
+/* ---------- helpers: chuẩn hoá & chống trùng ---------- */
+function normalizeQuoteKey(q){ return typeof q === 'string' ? q.trim() : ''; }
+function isValidQuoteItem(it){
+  return !!(it && typeof it === 'object' && typeof it.quote === 'string' && it.quote.trim());
+}
+function normalizeTags(tags){
+  if (!Array.isArray(tags)) return [];
+  const seen = new Set(), out = [];
+  for (const t of tags) {
+    if (typeof t !== 'string') continue;
+    const clean = t.trim().replace(/^#+/, '').trim();
+    if (!clean || seen.has(clean)) continue;
+    seen.add(clean); out.push(clean);
+  }
+  return out;
+}
+function parseTagsInput(text){
+  if (!text) return [];
+  return normalizeTags(String(text).split(','));
+}
+function normalizePoolItem(it, assignedIds){
+  const item = {
+    id: (typeof it.id === 'number' && Number.isFinite(it.id) && !assignedIds.has(it.id)) ? it.id : null,
+    category: typeof it.category === 'string' ? it.category : '',
+    quote: it.quote.trim(),
+    author: (typeof it.author === 'string' && it.author.trim()) ? it.author.trim() : DEFAULT_AUTHOR,
+    reflection_prompt: typeof it.reflection_prompt === 'string' ? it.reflection_prompt : '',
+    tags: normalizeTags(it.tags)
+  };
+  if (item.id === null) item.id = nextUniqueId(assignedIds);
+  assignedIds.add(item.id);
+  return item;
+}
+function nextUniqueId(usedIds){
+  let id = Date.now();
+  const used = usedIds instanceof Set ? usedIds : new Set(Array.from(usedIds || [], x => x && x.id));
+  while (used.has(id)) id++;
+  return id;
+}
+function dedupePool(seedItems, customItems){
+  const seen = new Set(), out = [];
+  for (const it of seedItems.concat(customItems)) {
+    if (!isValidQuoteItem(it)) continue;
+    const key = normalizeQuoteKey(it.quote);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({
+      id: it.id, category: it.category || '', quote: it.quote.trim(),
+      author: (typeof it.author === 'string' && it.author.trim()) ? it.author : DEFAULT_AUTHOR,
+      reflection_prompt: it.reflection_prompt || '', tags: normalizeTags(it.tags)
+    });
+  }
+  return out;
+}
+function findNoteByQuote(quote){
+  const key = normalizeQuoteKey(quote);
+  return notes.find(n => normalizeQuoteKey(n.quote) === key) || null;
+}
+function escapeHTML(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function tagsHTML(tags){
+  const list = normalizeTags(tags);
+  if (!list.length) return '';
+  return '<div class="tags">' + list.map(t => '<span class="tag">#' + escapeHTML(t) + '</span>').join('') + '</div>';
+}
+
+/* ---------- toast ---------- */
+let toastTimer = null;
+function showToast(msg, type){
+  els.toast.textContent = msg;
+  els.toast.className = 'toast show ' + (type || 'ok');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { els.toast.className = 'toast'; }, 4500);
+}
+
+/* ---------- FR-01: khởi tạo & nạp seed ---------- */
+async function loadSeed(){
+  try {
+    const res = await fetch('data/seneca-quotes.json', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (!Array.isArray(data)) throw new Error('Dữ liệu seed không phải mảng');
+    const valid = data.filter(isValidQuoteItem);
+    if (!valid.length) throw new Error('Seed rỗng');
+    return { items: valid, fallback: false };
+  } catch (e) {
+    return { items: EMBEDDED_SEED.filter(isValidQuoteItem), fallback: true };
+  }
+}
+
+async function init(){
+  loadNotes();
+  loadConnections();
+  loadDaily();
+  const custom = loadCustomPool();
+  const seed = await loadSeed();
+  pool = dedupePool(seed.items, custom);
+  if (seed.fallback) {
+    els.seedNotice.textContent = 'Không tải được data/seneca-quotes.json (thường gặp khi mở file://). Ứng dụng đang dùng bộ trích dẫn dự phòng nhúng sẵn. Để dùng file seed mới nhất, hãy chạy qua máy chủ tĩnh (ví dụ: python -m http.server) hoặc dùng nút Nhập JSON → Kho trích dẫn gợi ý.';
+    els.seedNotice.classList.add('show');
+  }
+  renderDailyCounter();
+  pickRandomQuote(true);
+  renderLibrary();
+  refreshCrossSection(true);
+  syncFromBot(false); // tự kéo hàng đợi Bot 1 lần khi mở trang (bỏ qua êm nếu chưa cấu hình)
+}
+
+/* ---------- FR-02: Daily Spark ---------- */
+function pickRandomQuote(first){
+  if (!pool.length) {
+    currentQuote = null;
+    els.sparkBody.innerHTML = '<p>Kho gợi ý đang trống. Hãy thêm trích dẫn mới bên dưới hoặc nhập JSON vào Kho trích dẫn gợi ý.</p>';
+    els.sparkBadge.classList.remove('show');
+    els.sparkNote.value = '';
+    return;
+  }
+  let next = pool[Math.floor(Math.random() * pool.length)];
+  if (!first && pool.length > 1 && currentQuote) {
+    let guard = 0;
+    while (normalizeQuoteKey(next.quote) === normalizeQuoteKey(currentQuote.quote) && guard < 20) {
+      next = pool[Math.floor(Math.random() * pool.length)];
+      guard++;
+    }
+  }
+  currentQuote = next;
+  renderDailySpark();
+}
+function renderDailySpark(){
+  const q = currentQuote;
+  if (!q) return;
+  let html = '';
+  if (q.category) html += '<div class="cat">' + escapeHTML(q.category) + '</div>';
+  html += '<div class="quote">' + escapeHTML(q.quote) + '</div>';
+  html += '<div class="author">— ' + escapeHTML(q.author || DEFAULT_AUTHOR) + '</div>';
+  html += tagsHTML(q.tags);
+  if (q.reflection_prompt) html += '<div class="prompt">' + escapeHTML(q.reflection_prompt) + '</div>';
+  els.sparkBody.innerHTML = html;
+  const existing = findNoteByQuote(q.quote);
+  if (existing) {
+    els.sparkNote.value = existing.note || '';
+    els.sparkBadge.classList.add('show');
+  } else {
+    els.sparkNote.value = '';
+    els.sparkBadge.classList.remove('show');
+  }
+}
+function saveSpark(){
+  if (!currentQuote) { showToast('Chưa có trích dẫn nào để lưu.', 'warn'); return; }
+  const noteText = els.sparkNote.value.trim();
+  if (!noteText) { showToast('Hãy viết chiêm nghiệm trước khi lưu — ô chiêm nghiệm đang trống.', 'bad'); els.sparkNote.focus(); return; }
+  const existing = findNoteByQuote(currentQuote.quote);
+  if (existing) {
+    existing.note = els.sparkNote.value;
+    existing.updatedAt = formatDateVN();
+    if (!saveNotes()) return;
+    showToast('Đã cập nhật ghi chú cho trích dẫn này.');
+  } else {
+    notes.unshift({
+      id: nextUniqueId(new Set(notes.map(n => n.id))),
+      quote: currentQuote.quote.trim(),
+      author: currentQuote.author || DEFAULT_AUTHOR,
+      note: els.sparkNote.value,
+      tags: normalizeTags(currentQuote.tags),
+      updatedAt: formatDateVN()
+    });
+    if (!saveNotes()) { notes.shift(); return; }
+    showToast('Đã tiêu hóa xong — ghi chú đã vào đầu Kho đã tiêu hóa.');
+  }
+  els.sparkBadge.classList.add('show');
+  renderLibrary();
+  refreshCrossSection(false);
+}
+
+/* ---------- FR-03: Thêm trích dẫn mới & chống bội thực ---------- */
+function renderDailyCounter(){
+  const over = daily.count >= DAILY_LIMIT;
+  els.dailyCounter.innerHTML = '<b>' + daily.count + '/' + DAILY_LIMIT + '</b> hôm nay';
+  els.dailyCounter.classList.toggle('full', over);
+  els.limitWarn.classList.toggle('show', over);
+  updateAddButtonState();
+}
+function updateAddButtonState(){
+  // Đạt 3/3: chặn tạo mới, nhưng cập nhật trích dẫn ĐÃ có trong kho vẫn cho phép (không tính hạn mức).
+  const q = els.addQuote.value.trim();
+  const isUpdate = q && findNoteByQuote(q);
+  if (daily.count >= DAILY_LIMIT && !isUpdate) {
+    els.btnAddQuote.disabled = true;
+    els.btnAddQuote.textContent = 'Đã đạt 3/3 hôm nay';
+  } else {
+    els.btnAddQuote.disabled = false;
+    els.btnAddQuote.textContent = isUpdate ? 'Cập nhật ghi chú đã có' : 'Thêm & tiêu hóa';
+  }
+}
+function saveCustomQuote(){
+  const quote = els.addQuote.value.trim();
+  const noteText = els.addNote.value.trim();
+  if (!quote) { showToast('Hãy nhập nội dung trích dẫn.', 'bad'); els.addQuote.focus(); return; }
+  if (!noteText) { showToast('Hãy viết chiêm nghiệm kèm theo — không lưu trích dẫn thô.', 'bad'); els.addNote.focus(); return; }
+
+  const author = els.addAuthor.value.trim() || DEFAULT_AUTHOR;
+  const tags = parseTagsInput(els.addTags.value);
+  const existing = findNoteByQuote(quote);
+
+  if (existing) {
+    existing.note = els.addNote.value;
+    existing.author = author;
+    if (tags.length) existing.tags = tags;
+    existing.updatedAt = formatDateVN();
+    if (!saveNotes()) return;
+    showToast('Trích dẫn đã có trong kho — đã cập nhật ghi chú, không tính hạn mức hôm nay.');
+  } else {
+    if (daily.count >= DAILY_LIMIT) {
+      showToast('Đã đạt 3/3 hôm nay. Hãy tập trung tiêu hóa các ghi chú hiện có.', 'warn');
+      return;
+    }
+    notes.unshift({
+      id: nextUniqueId(new Set(notes.map(n => n.id))),
+      quote: quote, author: author, note: els.addNote.value,
+      tags: tags, updatedAt: formatDateVN()
+    });
+    if (!saveNotes()) { notes.shift(); return; }
+    daily.count += 1;
+    if (!saveDaily()) { daily.count -= 1; notes.shift(); saveNotes(); return; }
+
+    // Đồng thời đưa vào custom pool để Daily Spark bốc lại được sau này.
+    if (!pool.some(p => normalizeQuoteKey(p.quote) === normalizeQuoteKey(quote))) {
+      const custom = loadCustomPool();
+      if (!custom.some(p => normalizeQuoteKey(p.quote) === normalizeQuoteKey(quote))) {
+        const ids = new Set(custom.map(p => p.id));
+        custom.push(normalizePoolItem(
+          { quote: quote, author: author, category: 'Tự thêm', reflection_prompt: '', tags: tags }, ids));
+        saveCustomPool(custom);
+        pool = dedupePool(pool, custom); // giữ seed đã fetch, chỉ thêm câu mới
+      }
+    }
+    showToast('Đã thêm trích dẫn mới và chiêm nghiệm (' + daily.count + '/' + DAILY_LIMIT + ' hôm nay).');
+  }
+  els.addQuote.value = ''; els.addNote.value = ''; els.addTags.value = '';
+  renderDailyCounter();
+  renderLibrary();
+  refreshCrossSection(false);
+  if (currentQuote && findNoteByQuote(currentQuote.quote)) renderDailySparkRestoreNoteOnly();
+}
+function renderDailySparkRestoreNoteOnly(){
+  const existing = findNoteByQuote(currentQuote.quote);
+  if (existing) {
+    els.sparkNote.value = existing.note || '';
+    els.sparkBadge.classList.add('show');
+  }
+}
+
+/* ---------- FR-04: Thư viện, tìm kiếm, sửa/xóa ---------- */
+function matchesSearch(n){
+  if (!searchTerm) return true;
+  const term = searchTerm.toLowerCase();
+  const hay = [n.quote, n.author, n.note, normalizeTags(n.tags).join(' ')].join('\n').toLowerCase();
+  return hay.includes(term);
+}
+function renderLibrary(){
+  const list = notes.filter(matchesSearch);
+  els.libCount.textContent = notes.length ? (list.length + ' / ' + notes.length + ' ghi chú') : '';
+  if (!notes.length) {
+    els.library.innerHTML = '<div class="empty">Chưa có ghi chú nào.<br>Hãy tiêu hóa mảnh ghép hôm nay hoặc thêm trích dẫn mới ở trên.</div>';
+    return;
+  }
+  if (!list.length) {
+    els.library.innerHTML = '<div class="empty">Không tìm thấy ghi chú nào khớp “' + escapeHTML(searchTerm) + '”.</div>';
+    return;
+  }
+  els.library.innerHTML = list.map(n => {
+    const isEditing = editingId === n.id;
+    let html = '<article class="note-card" data-id="' + escapeHTML(String(n.id)) + '">';
+    html += '<blockquote>' + escapeHTML(n.quote) + '</blockquote>';
+    html += '<div class="note-meta">— ' + escapeHTML(n.author || DEFAULT_AUTHOR) + ' · ' + escapeHTML(n.updatedAt || '') + '</div>';
+    html += tagsHTML(n.tags);
+    if (isEditing) {
+      html += '<div class="edit-area"><label class="flabel" for="editNote-' + escapeHTML(String(n.id)) + '">Chiêm nghiệm</label>'
+            + '<textarea id="editNote-' + escapeHTML(String(n.id)) + '">' + escapeHTML(n.note || '') + '</textarea></div>';
+      html += '<div class="row"><button type="button" class="small" data-act="save-edit">Lưu</button>'
+            + '<button type="button" class="small ghost" data-act="cancel-edit">Hủy</button></div>';
+    } else {
+      html += '<div class="note-body"><span class="who">Chiêm nghiệm</span>' + escapeHTML(n.note || '') + '</div>';
+      html += '<div class="row"><button type="button" class="small ghost" data-act="edit">Sửa</button>'
+            + '<button type="button" class="small danger" data-act="delete">Xóa</button></div>';
+    }
+    html += '</article>';
+    return html;
+  }).join('');
+}
+function onLibraryClick(e){
+  const btn = e.target.closest('button[data-act]');
+  if (!btn) return;
+  const card = e.target.closest('.note-card');
+  if (!card) return;
+  const id = Number(card.getAttribute('data-id'));
+  const note = notes.find(n => n.id === id);
+  if (!note) return;
+  const act = btn.getAttribute('data-act');
+  if (act === 'edit') {
+    editingId = id;
+    renderLibrary();
+    const ta = document.getElementById('editNote-' + id);
+    if (ta) { ta.focus(); ta.selectionStart = ta.value.length; }
+  } else if (act === 'cancel-edit') {
+    editingId = null;
+    renderLibrary();
+  } else if (act === 'save-edit') {
+    const ta = document.getElementById('editNote-' + id);
+    const text = ta ? ta.value.trim() : '';
+    if (!text) { showToast('Chiêm nghiệm không được trống.', 'bad'); if (ta) ta.focus(); return; }
+    note.note = ta.value;
+    note.updatedAt = formatDateVN();
+    if (!saveNotes()) return;
+    editingId = null;
+    renderLibrary();
+    if (currentQuote && normalizeQuoteKey(currentQuote.quote) === normalizeQuoteKey(note.quote)) renderDailySparkRestoreNoteOnly();
+    refreshCrossSection(false);
+    showToast('Đã lưu sửa đổi.');
+  } else if (act === 'delete') {
+    if (!confirm('Xóa ghi chú này khỏi Kho đã tiêu hóa?\n\n“' + note.quote + '”')) return;
+    notes = notes.filter(n => n.id !== id);
+    if (editingId === id) editingId = null;
+    if (!saveNotes()) { renderLibrary(); return; }
+    renderLibrary();
+    if (currentQuote && normalizeQuoteKey(currentQuote.quote) === normalizeQuoteKey(note.quote)) renderDailySparkRestoreNoteOnly();
+    refreshCrossSection(false);
+    showToast('Đã xóa ghi chú.');
+  }
+}
+
+/* ---------- GĐ2: Kết nối chéo (Cross-Connection) ---------- */
+function eligibleNotes(){
+  return notes.filter(n => n && typeof n.note === 'string' && n.note.trim());
+}
+function pairKey(aId, bId){
+  return aId < bId ? aId + ':' + bId : bId + ':' + aId;
+}
+function findConnectionForPair(aId, bId){
+  const key = pairKey(aId, bId);
+  return connections.find(c => pairKey(c.noteIdA, c.noteIdB) === key) || null;
+}
+function pairNotes(){
+  if (!currentPair) return null;
+  const a = notes.find(n => n.id === currentPair.aId);
+  const b = notes.find(n => n.id === currentPair.bId);
+  return (a && b) ? [a, b] : null;
+}
+function pickPair(avoidCurrent){
+  const list = eligibleNotes();
+  if (list.length < 2) { currentPair = null; return null; }
+  const randIdx = () => Math.floor(Math.random() * list.length);
+  function randomPair(){
+    let i = randIdx(), j = randIdx(), guard = 0;
+    while (i === j && guard < 20) { j = randIdx(); guard++; }
+    if (i === j) j = (i + 1) % list.length;
+    return [list[i], list[j]];
+  }
+  let chosen = null;
+  // Ưu tiên cặp có ≥1 tag chung (thử tối đa 20 lần bốc).
+  for (let attempt = 0; attempt < 20 && !chosen; attempt++) {
+    const p = randomPair();
+    const tagsB = new Set(normalizeTags(p[1].tags));
+    if (normalizeTags(p[0].tags).some(t => tagsB.has(t))) chosen = p;
+  }
+  if (!chosen) chosen = randomPair();
+  if (avoidCurrent && list.length > 2 && currentPair) {
+    let guard = 0;
+    while (pairKey(chosen[0].id, chosen[1].id) === pairKey(currentPair.aId, currentPair.bId) && guard < 20) {
+      chosen = randomPair(); guard++;
+    }
+  }
+  currentPair = { aId: chosen[0].id, bId: chosen[1].id };
+  return chosen;
+}
+function crossNoteCardHTML(n){
+  return '<div class="cross-note"><blockquote>' + escapeHTML(n.quote) + '</blockquote>'
+    + '<div class="note-meta">— ' + escapeHTML(n.author || DEFAULT_AUTHOR) + ' · ' + escapeHTML(n.updatedAt || '') + '</div>'
+    + tagsHTML(n.tags)
+    + '<div class="note-body"><span class="who">Chiêm nghiệm</span>' + escapeHTML(n.note || '') + '</div></div>';
+}
+function renderCrossPair(keepDraft){
+  const list = eligibleNotes();
+  if (list.length < 2) {
+    currentPair = null;
+    els.crossBody.innerHTML = '<div class="empty">Cần ít nhất 2 ghi chú đã tiêu hóa để ghép cặp.<br>Hãy lưu thêm chiêm nghiệm ở Mảnh ghép hôm nay hoặc Thêm trích dẫn mới.</div>';
+    els.crossForm.style.display = 'none';
+    els.btnCrossShuffle.disabled = true;
+    els.btnCrossSave.disabled = true;
+    return;
+  }
+  els.crossForm.style.display = '';
+  els.btnCrossShuffle.disabled = false;
+  els.btnCrossSave.disabled = false;
+  const pair = pairNotes();
+  if (!pair) return;
+  els.crossBody.innerHTML = '<div class="cross-pair">' + crossNoteCardHTML(pair[0]) + crossNoteCardHTML(pair[1]) + '</div>'
+    + '<div class="cross-link">⤨</div>';
+  const existing = findConnectionForPair(pair[0].id, pair[1].id);
+  if (existing) {
+    els.crossReflection.value = existing.reflection || '';
+    els.btnCrossSave.textContent = 'Cập nhật điểm giao thoa';
+  } else {
+    if (!keepDraft) els.crossReflection.value = '';
+    els.btnCrossSave.textContent = 'Lưu điểm giao thoa';
+  }
+}
+function refreshCrossSection(forcePick){
+  renderCrossList();
+  const list = eligibleNotes();
+  if (list.length < 2) { renderCrossPair(false); return; }
+  const eligibleIds = new Set(list.map(n => n.id));
+  const pairValid = currentPair && eligibleIds.has(currentPair.aId) && eligibleIds.has(currentPair.bId)
+    && currentPair.aId !== currentPair.bId;
+  if (forcePick || !pairValid) {
+    pickPair(false);
+    renderCrossPair(false);
+  } else {
+    renderCrossPair(true); // giữ nguyên bản nháp đang gõ, chỉ làm mới thẻ cặp
+  }
+}
+function rollCrossPair(){
+  if (eligibleNotes().length < 2) return;
+  pickPair(true);
+  renderCrossPair(false);
+  els.crossReflection.focus();
+}
+function saveConnection(){
+  const pair = pairNotes();
+  if (!pair) { showToast('Chưa có cặp ghi chú nào để lưu.', 'warn'); refreshCrossSection(false); return; }
+  const text = els.crossReflection.value.trim();
+  if (!text) { showToast('Hãy viết điểm giao thoa trước khi lưu.', 'bad'); els.crossReflection.focus(); return; }
+  const existing = findConnectionForPair(pair[0].id, pair[1].id);
+  if (existing) {
+    existing.reflection = els.crossReflection.value;
+    if (!saveConnections()) return;
+    showToast('Đã cập nhật điểm giao thoa.');
+  } else {
+    const conn = {
+      id: nextUniqueId(new Set(connections.map(c => c.id))),
+      noteIdA: pair[0].id, noteIdB: pair[1].id,
+      quoteA: (pair[0].quote || '').trim(), authorA: pair[0].author || DEFAULT_AUTHOR,
+      quoteB: (pair[1].quote || '').trim(), authorB: pair[1].author || DEFAULT_AUTHOR,
+      reflection: els.crossReflection.value,
+      createdAt: formatDateVN()
+    };
+    connections.unshift(conn);
+    if (!saveConnections()) { connections.shift(); return; }
+    showToast('Đã lưu điểm giao thoa kết nối hai ghi chú.');
+  }
+  renderCrossList();
+  renderCrossPair(false);
+}
+function sourceBadge(noteId){
+  const alive = notes.some(n => n.id === noteId);
+  return alive
+    ? '<span class="st-badge st-ok">còn trong thư viện</span>'
+    : '<span class="st-badge st-gone">gốc đã xóa</span>';
+}
+function renderCrossList(){
+  els.crossCount.textContent = connections.length ? connections.length + ' điểm giao thoa' : '';
+  if (!connections.length) { els.crossList.innerHTML = ''; return; }
+  els.crossList.innerHTML = connections.map(c => {
+    const isEditing = editingConnectionId === c.id;
+    let html = '<article class="conn-card" data-id="' + escapeHTML(String(c.id)) + '">';
+    html += '<blockquote>' + escapeHTML(c.quoteA) + '</blockquote>';
+    html += '<div class="note-meta">— ' + escapeHTML(c.authorA || DEFAULT_AUTHOR) + sourceBadge(c.noteIdA) + '</div>';
+    html += '<blockquote style="margin-top:12px">' + escapeHTML(c.quoteB) + '</blockquote>';
+    html += '<div class="note-meta">— ' + escapeHTML(c.authorB || DEFAULT_AUTHOR) + sourceBadge(c.noteIdB)
+      + ' · ' + escapeHTML(c.createdAt || '') + '</div>';
+    if (isEditing) {
+      html += '<div class="edit-area"><label class="flabel" for="editConn-' + escapeHTML(String(c.id)) + '">Điểm giao thoa</label>'
+        + '<textarea id="editConn-' + escapeHTML(String(c.id)) + '">' + escapeHTML(c.reflection || '') + '</textarea></div>';
+      html += '<div class="row"><button type="button" class="small" data-act="save-edit-conn">Lưu</button>'
+        + '<button type="button" class="small ghost" data-act="cancel-edit-conn">Hủy</button></div>';
+    } else {
+      html += '<div class="note-body"><span class="who">Điểm giao thoa</span>' + escapeHTML(c.reflection || '') + '</div>';
+      html += '<div class="row"><button type="button" class="small ghost" data-act="edit-conn">Sửa</button>'
+        + '<button type="button" class="small danger" data-act="delete-conn">Xóa</button></div>';
+    }
+    html += '</article>';
+    return html;
+  }).join('');
+}
+function onCrossListClick(e){
+  const btn = e.target.closest('button[data-act]');
+  if (!btn) return;
+  const card = e.target.closest('.conn-card');
+  if (!card) return;
+  const id = Number(card.getAttribute('data-id'));
+  const conn = connections.find(c => c.id === id);
+  if (!conn) return;
+  const act = btn.getAttribute('data-act');
+  if (act === 'edit-conn') {
+    editingConnectionId = id;
+    renderCrossList();
+    const ta = document.getElementById('editConn-' + id);
+    if (ta) { ta.focus(); ta.selectionStart = ta.value.length; }
+  } else if (act === 'cancel-edit-conn') {
+    editingConnectionId = null;
+    renderCrossList();
+  } else if (act === 'save-edit-conn') {
+    const ta = document.getElementById('editConn-' + id);
+    const text = ta ? ta.value.trim() : '';
+    if (!text) { showToast('Điểm giao thoa không được trống.', 'bad'); if (ta) ta.focus(); return; }
+    conn.reflection = ta.value;
+    if (!saveConnections()) return;
+    editingConnectionId = null;
+    renderCrossList();
+    if (currentPair && pairKey(conn.noteIdA, conn.noteIdB) === pairKey(currentPair.aId, currentPair.bId)) renderCrossPair(false);
+    showToast('Đã lưu sửa đổi điểm giao thoa.');
+  } else if (act === 'delete-conn') {
+    if (!confirm('Xóa điểm giao thoa này?\n\n“' + conn.reflection + '”')) return;
+    connections = connections.filter(c => c.id !== id);
+    if (editingConnectionId === id) editingConnectionId = null;
+    if (!saveConnections()) { renderCrossList(); return; }
+    renderCrossList();
+    showToast('Đã xóa điểm giao thoa.');
+  }
+}
+
+/* ---------- FR-05: nhập / xuất ---------- */
+function download(filename, content, mime){
+  const blob = new Blob([content], { type: mime + ';charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function exportJSON(){
+  if (!notes.length) { showToast('Chưa có ghi chú nào để tải JSON.', 'warn'); return; }
+  download('seneca-digest-backup-' + todayKey() + '.json', JSON.stringify(notes, null, 2), 'application/json');
+  showToast('Đã tải sao lưu JSON (' + notes.length + ' ghi chú).');
+}
+function mdOneLine(s){ return String(s || '').replace(/\s*\n\s*/g, ' '); }
+function buildMarkdown(){
+  const lines = [
+    '# Seneca Digest — Kho đã tiêu hóa',
+    'Xuất ngày: ' + formatDateVN() + ' · ' + notes.length + ' ghi chú'
+      + (connections.length ? ' · ' + connections.length + ' điểm giao thoa' : ''),
+    ''
+  ];
+  for (const n of notes) {
+    lines.push('---');
+    lines.push('> ' + mdOneLine(n.quote));
+    lines.push('— ' + mdOneLine(n.author || DEFAULT_AUTHOR) + ' · ' + (n.updatedAt || ''));
+    lines.push('');
+    lines.push('- **Chiêm nghiệm:** ' + String(n.note || '').trim());
+    const tags = normalizeTags(n.tags);
+    if (tags.length) lines.push('- ' + tags.map(t => '#' + t).join(' '));
+    lines.push('');
+  }
+  if (connections.length) {
+    lines.push('## Điểm giao thoa');
+    lines.push('');
+    for (const c of connections) {
+      lines.push('---');
+      lines.push('> ' + mdOneLine(c.quoteA));
+      lines.push('— ' + mdOneLine(c.authorA || DEFAULT_AUTHOR));
+      lines.push('');
+      lines.push('> ' + mdOneLine(c.quoteB));
+      lines.push('— ' + mdOneLine(c.authorB || DEFAULT_AUTHOR) + ' · ' + (c.createdAt || ''));
+      lines.push('');
+      lines.push('- **Điểm giao thoa:** ' + String(c.reflection || '').trim());
+      lines.push('');
+    }
+  }
+  return lines.join('\n');
+}
+function exportMD(){
+  if (!notes.length && !connections.length) { showToast('Chưa có ghi chú nào để xuất .MD.', 'warn'); return; }
+  download('seneca-digest-' + todayKey() + '.md', buildMarkdown(), 'text/markdown');
+  showToast('Đã xuất Markdown (' + notes.length + ' ghi chú'
+    + (connections.length ? ', ' + connections.length + ' điểm giao thoa' : '')
+    + ') — dán được vào Obsidian / Notion.');
+}
+
+function importJSONFile(file){
+  if (!file) return;
+  const dest = els.importDest.value; // 'pool' | 'library'
+  const reader = new FileReader();
+  reader.onload = () => {
+    let data;
+    try { data = JSON.parse(String(reader.result || '')); }
+    catch (e) { showToast('File không phải JSON hợp lệ — chưa nhập gì.', 'bad'); return; }
+    if (!Array.isArray(data)) { showToast('File JSON phải là một mảng — chưa nhập gì.', 'bad'); return; }
+
+    let added = 0, skipped = 0, invalid = 0;
+    if (dest === 'pool') {
+      const custom = loadCustomPool();
+      const existing = new Set(pool.map(p => normalizeQuoteKey(p.quote)));
+      const usedIds = new Set(custom.map(p => p.id));
+      for (const raw of data) {
+        if (!isValidQuoteItem(raw)) { invalid++; continue; }
+        const key = normalizeQuoteKey(raw.quote);
+        if (existing.has(key)) { skipped++; continue; }
+        existing.add(key);
+        custom.push(normalizePoolItem(raw, usedIds));
+        added++;
+      }
+      if (added && !saveCustomPool(custom)) return;
+      pool = dedupePool(pool, custom);
+      showToast('Đã nhập ' + added + ' trích dẫn gợi ý, bỏ qua ' + skipped + ' trùng, loại ' + invalid + ' lỗi. Bấm “Đổi trích dẫn khác” để gặp câu mới.');
+      if (currentQuote && pool.length) { /* giữ nguyên câu đang xem */ }
+    } else {
+      const existing = new Set(notes.map(n => normalizeQuoteKey(n.quote)));
+      const usedIds = new Set(notes.map(n => n.id));
+      const fresh = [];
+      for (const raw of data) {
+        if (!isValidQuoteItem(raw)) { invalid++; continue; }
+        const key = normalizeQuoteKey(raw.quote);
+        if (existing.has(key)) { skipped++; continue; }
+        existing.add(key);
+        fresh.push({
+          id: nextUniqueId(usedIds),
+          quote: raw.quote.trim(),
+          author: (typeof raw.author === 'string' && raw.author.trim()) ? raw.author.trim() : DEFAULT_AUTHOR,
+          note: typeof raw.note === 'string' ? raw.note : '',
+          tags: normalizeTags(raw.tags),
+          updatedAt: (typeof raw.updatedAt === 'string' && /^\d{2}\/\d{2}\/\d{4}$/.test(raw.updatedAt.trim()))
+            ? raw.updatedAt.trim() : formatDateVN()
+        });
+        usedIds.add(fresh[fresh.length - 1].id);
+        added++;
+      }
+      if (added) {
+        notes = fresh.concat(notes);
+        if (!saveNotes()) { notes = notes.slice(fresh.length); renderLibrary(); return; }
+        renderLibrary();
+        refreshCrossSection(false);
+      }
+      showToast('Đã nhập ' + added + ' ghi chú, bỏ qua ' + skipped + ' trùng, loại ' + invalid + ' lỗi.');
+    }
+  };
+  reader.onerror = () => showToast('Không đọc được file đã chọn.', 'bad');
+  reader.readAsText(file);
+}
+
+/* ---------- GĐ4: đồng bộ 1 chiều từ Bot (Worker KV -> app) ---------- */
+async function syncFromBot(manual){
+  if (!BOT_SYNC_URL || !BOT_SYNC_TOKEN) {
+    if (manual) showToast('Chưa cấu hình đồng bộ Bot (BOT_SYNC_URL/BOT_SYNC_TOKEN đang trống). Xem cloudflare/seneca-bot/README.md.', 'warn');
+    return;
+  }
+  const base = BOT_SYNC_URL.replace(/\/+$/, '');
+  let items = [];
+  try {
+    const res = await fetch(base + '/pending?token=' + encodeURIComponent(BOT_SYNC_TOKEN));
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    items = Array.isArray(data.items) ? data.items.filter(it => it && it.id && it.payload) : [];
+  } catch (e) {
+    console.warn('[seneca] bot sync pull failed:', e);
+    if (manual) showToast('Không kết nối được Bot để đồng bộ. Dữ liệu trên máy giữ nguyên.', 'warn');
+    return;
+  }
+  if (!items.length) {
+    if (manual) showToast('Không có mục nào chờ đồng bộ từ Bot.');
+    return;
+  }
+
+  let addedNotes = 0, addedPool = 0, skipped = 0;
+  const freshNotes = [], freshPool = [];
+  const noteAckIds = [], poolAckIds = [], otherAckIds = [];
+  const existingNoteKeys = new Set(notes.map(n => normalizeQuoteKey(n.quote)));
+  const usedNoteIds = new Set(notes.map(n => n.id));
+  const existingPoolKeys = new Set(pool.map(p => normalizeQuoteKey(p.quote)));
+  const usedPoolIds = new Set();
+  loadCustomPool().forEach(p => usedPoolIds.add(p.id));
+
+  for (const item of items) {
+    const payload = item.payload || {};
+    if (item.kind === 'note') {
+      noteAckIds.push(String(item.id));
+      if (!isValidQuoteItem(payload)) { skipped++; continue; }
+      const key = normalizeQuoteKey(payload.quote);
+      if (existingNoteKeys.has(key)) { skipped++; continue; }
+      existingNoteKeys.add(key);
+      const nid = nextUniqueId(usedNoteIds); usedNoteIds.add(nid);
+      freshNotes.push({
+        id: nid,
+        quote: payload.quote.trim(),
+        author: (typeof payload.author === 'string' && payload.author.trim()) ? payload.author.trim() : DEFAULT_AUTHOR,
+        note: typeof payload.note === 'string' ? payload.note : '',
+        tags: normalizeTags(payload.tags),
+        updatedAt: (typeof payload.updatedAt === 'string' && /^\d{2}\/\d{2}\/\d{4}$/.test(payload.updatedAt.trim()))
+          ? payload.updatedAt.trim() : formatDateVN()
+      });
+      addedNotes++;
+    } else if (item.kind === 'pool') {
+      const key = normalizeQuoteKey(payload.quote);
+      if (!isValidQuoteItem(payload) || existingPoolKeys.has(key)) { skipped++; continue; }
+      existingPoolKeys.add(key);
+      freshPool.push(normalizePoolItem(payload, usedPoolIds));
+      addedPool++;
+    } else {
+      otherAckIds.push(String(item.id)); // kind lạ: xử lý xong (bỏ qua) thì dọn hàng đợi
+      skipped++;
+    }
+  }
+
+  // Chỉ ack khi dữ liệu local liên quan đã lưu thành công; lỗi lưu -> giữ hàng đợi trên server để thử lại.
+  const ackIds = noteAckIds.slice();
+  if (freshNotes.length) {
+    notes = freshNotes.concat(notes);
+    if (!saveNotes()) {
+      notes = notes.slice(freshNotes.length);
+      renderLibrary();
+      return;
+    }
+    renderLibrary();
+    refreshCrossSection(false);
+  }
+  if (freshPool.length) {
+    const custom = loadCustomPool().concat(freshPool);
+    if (saveCustomPool(custom)) {
+      pool = dedupePool(pool, custom);
+      poolAckIds.push(...items.filter(it => it.kind === 'pool').map(it => String(it.id)));
+    } else {
+      showToast('Đồng bộ ghi chú xong nhưng lưu kho gợi ý thất bại — các trích dẫn gợi ý sẽ được kéo lại lần sau.', 'warn');
+    }
+  } else {
+    // Không có mục pool mới nào được thêm (toàn trùng/lỗi) vẫn ack để dọn hàng đợi.
+    poolAckIds.push(...items.filter(it => it.kind === 'pool').map(it => String(it.id)));
+  }
+  ackIds.push(...poolAckIds, ...otherAckIds);
+
+  if (ackIds.length) {
+    try {
+      await fetch(base + '/ack', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ token: BOT_SYNC_TOKEN, ids: ackIds })
+      });
+    } catch (e) {
+      console.warn('[seneca] bot sync ack failed (will re-pull; dedupe protects):', e);
+    }
+  }
+  if (addedNotes || addedPool || skipped) {
+    showToast('Đồng bộ từ Bot: thêm ' + addedNotes + ' ghi chú, ' + addedPool + ' trích dẫn gợi ý, bỏ qua ' + skipped + ' trùng/lỗi.');
+  }
+}
+
+/* ---------- gắn sự kiện ---------- */
+els.btnShuffle.addEventListener('click', () => pickRandomQuote(false));
+els.btnSaveSpark.addEventListener('click', saveSpark);
+els.btnAddQuote.addEventListener('click', saveCustomQuote);
+els.addQuote.addEventListener('input', updateAddButtonState);
+els.searchInput.addEventListener('input', () => { searchTerm = els.searchInput.value; editingId = null; renderLibrary(); });
+els.library.addEventListener('click', onLibraryClick);
+els.btnImport.addEventListener('click', () => els.fileInput.click());
+els.fileInput.addEventListener('change', () => {
+  importJSONFile(els.fileInput.files && els.fileInput.files[0]);
+  els.fileInput.value = '';
+});
+els.btnExportJson.addEventListener('click', exportJSON);
+els.btnExportMd.addEventListener('click', exportMD);
+els.btnSyncBot.addEventListener('click', () => syncFromBot(true));
+els.btnCrossShuffle.addEventListener('click', rollCrossPair);
+els.btnCrossSave.addEventListener('click', saveConnection);
+els.crossList.addEventListener('click', onCrossListClick);
+
+/* ---------- GĐ3: PWA — đăng ký service worker (chỉ/https/localhost) ---------- */
+function registerServiceWorker(){
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+  const secureOrLocal = typeof location !== 'undefined'
+    && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+  if (!secureOrLocal) return;
+  navigator.serviceWorker.register('seneca-sw.js').then(reg => {
+    const showUpdate = () => els.updateNotice.classList.add('show');
+    if (reg.waiting) showUpdate();
+    reg.addEventListener('updatefound', () => {
+      const incoming = reg.installing;
+      if (!incoming) return;
+      incoming.addEventListener('statechange', () => {
+        // Chỉ nhắc cập nhật khi đã có SW cũ đang kiểm soát (tránh reload ở lần cài đầu).
+        if (incoming.state === 'installed' && navigator.serviceWorker.controller) showUpdate();
+      });
+    });
+    els.btnSwReload.addEventListener('click', () => {
+      if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+      else location.reload();
+    });
+    let reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (reloading) return;
+      reloading = true;
+      location.reload();
+    });
+  }).catch(err => console.warn('[seneca] service worker registration failed:', err));
+}
+
+init();
+registerServiceWorker();
+</script>
+</body>
+</html>
