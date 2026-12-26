@@ -201,6 +201,434 @@
     <div class="tlist" id="ennOut" style="max-height:none;margin-top:6px"></div>
   </section>
 
+  <!-- ===== 25 thuật toán sinh số port từ Keno (fixed 6 chữ số 0–9) ===== -->
+
+  <section class="card" id="prngPanel">
+    <div class="panel-title">🔢 Sinh số PRNG (LCG / Xorshift32)</div>
+    <div class="hint">Sinh 6 chữ số 0–9 deterministic từ seed (LCG hoặc Xorshift32). Cùng seed ⇒ cùng vé 6 chữ số.</div>
+    <div class="btnrow" style="justify-content:flex-start;margin-top:0">
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem">Hạt giống (seed)
+        <input type="number" id="prngSeed" value="1" style="width:100px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+      </label>
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem;margin-left:8px">Thuật toán
+        <select id="prngType" style="width:130px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+          <option value="lcg">LCG</option>
+          <option value="xorshift">Xorshift32</option>
+        </select>
+      </label>
+      <button type="button" class="btn-blue btn-small" id="btnPrngGen">Sinh dãy</button>
+      <button type="button" class="btn-outline btn-small" id="btnPrngApply" disabled>Đưa vào ô chọn</button>
+      <button type="button" class="btn-gold btn-small" id="btnPrngAdd" disabled>Thêm thẳng vào vé</button>
+    </div>
+    <div class="msg" id="prngMsg"></div>
+    <div class="tlist" id="prngOut" style="max-height:none;margin-top:6px"></div>
+  </section>
+
+  <section class="card" id="markovPanel">
+    <div class="panel-title">🔗 Sinh số Markov (ma trận chuyển tiếp)</div>
+    <div class="hint">Xây ma trận chuyển tiếp 10×10 từ lịch sửDigits (số B sau số A trong cùng một vé 6 chữ). Sinh deterministically từ seed.</div>
+    <div class="btnrow" style="justify-content:flex-start;margin-top:0">
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem">Hạt giống (seed)
+        <input type="number" id="markovSeed" value="1" style="width:100px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+      </label>
+      <button type="button" class="btn-blue btn-small" id="btnMarkovGen">Sinh dãy</button>
+      <button type="button" class="btn-outline btn-small" id="btnMarkovApply" disabled>Đưa vào ô chọn</button>
+      <button type="button" class="btn-gold btn-small" id="btnMarkovAdd" disabled>Thêm thẳng vào vé</button>
+    </div>
+    <div class="msg" id="markovMsg"></div>
+    <div class="tlist" id="markovOut" style="max-height:none;margin-top:6px"></div>
+  </section>
+
+  <section class="card" id="caPanel">
+    <div class="panel-title">🧬 Sinh số Cellular Automata (Wolfram 30/90/110)</div>
+    <div class="hint">Sinh 6 chữ số deterministically từ seed bằng Cellular Automata: khởi tạo hàng đầu từ seed, áp quy tắc Wolfram, lấy các vị trí bit = 1 ánh xạ sang 0–9.</div>
+    <div class="btnrow" style="justify-content:flex-start;margin-top:0">
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem">Hạt giống (seed)
+        <input type="number" id="caSeed" value="1" style="width:100px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+      </label>
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem;margin-left:8px">Quy tắc
+        <select id="caRule" style="width:110px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+          <option value="30" selected>Rule 30</option>
+          <option value="90">Rule 90</option>
+          <option value="110">Rule 110</option>
+        </select>
+      </label>
+      <button type="button" class="btn-blue btn-small" id="btnCaGen">Sinh dãy</button>
+      <button type="button" class="btn-outline btn-small" id="btnCaApply" disabled>Đưa vào ô chọn</button>
+      <button type="button" class="btn-gold btn-small" id="btnCaAdd" disabled>Thêm thẳng vào vé</button>
+    </div>
+    <div class="msg" id="caMsg"></div>
+    <div class="tlist" id="caOut" style="max-height:none;margin-top:6px"></div>
+  </section>
+
+  <section class="card" id="nnPanel">
+    <div class="panel-title">🧠 Sinh số Neural Network (ML-based)</div>
+    <div class="hint">Mạng nơ-ron đơn giản (1 hidden layer) huấn luyện online trên lịch sửDigits, dự đoán xác suất từng chữ số 0–9, sinh deterministically từ seed.</div>
+    <div class="btnrow" style="justify-content:flex-start;margin-top:0">
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem">Hạt giống (seed)
+        <input type="number" id="nnSeed" value="1" style="width:100px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+      </label>
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem;margin-left:8px">Epochs
+        <select id="nnEpochs" style="width:100px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+          <option value="10">10</option>
+          <option value="50" selected>50</option>
+          <option value="100">100</option>
+        </select>
+      </label>
+      <button type="button" class="btn-blue btn-small" id="btnNnGen">Sinh dãy</button>
+      <button type="button" class="btn-outline btn-small" id="btnNnApply" disabled>Đưa vào ô chọn</button>
+      <button type="button" class="btn-gold btn-small" id="btnNnAdd" disabled>Thêm thẳng vào vé</button>
+    </div>
+    <div class="msg" id="nnMsg"></div>
+    <div class="tlist" id="nnOut" style="max-height:none;margin-top:6px"></div>
+  </section>
+
+  <section class="card" id="numPanel">
+    <div class="panel-title">🔮 Sinh số Thần số học (Numerology)</div>
+    <div class="hint">Sinh 6 chữ số deterministically từ ngày sinh (số đường đời) và tên (số tên) Pythagorean. Nếu thiếu ⇒ fallback random deterministic từ seed.</div>
+    <div class="btnrow" style="justify-content:flex-start;margin-top:0">
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem">Ngày sinh
+        <input type="date" id="numBirthdate" style="width:130px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+      </label>
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem;margin-left:8px">Tên người
+        <input type="text" id="numName" placeholder="VD: NGUYEN VAN A" style="width:150px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+      </label>
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem;margin-left:8px">Hạt giống (seed)
+        <input type="number" id="numSeed" value="1" style="width:90px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+      </label>
+      <button type="button" class="btn-blue btn-small" id="btnNumGen">Sinh dãy</button>
+      <button type="button" class="btn-outline btn-small" id="btnNumApply" disabled>Đưa vào ô chọn</button>
+      <button type="button" class="btn-gold btn-small" id="btnNumAdd" disabled>Thêm thẳng vào vé</button>
+    </div>
+    <div class="msg" id="numMsg"></div>
+    <div class="tlist" id="numOut" style="max-height:none;margin-top:6px"></div>
+  </section>
+
+  <section class="card" id="cosmicPanel">
+    <div class="panel-title">🌌 Sinh số Hằng số vũ trụ (Cosmic Constants)</div>
+    <div class="hint">Sinh 6 chữ số deterministically từ các hằng số toán học/vật lý (π, e, φ, c, h, G, √2, √3). Lấy chuỗi chữ số thập phân, ánh xạ deterministically từ seed.</div>
+    <div class="btnrow" style="justify-content:flex-start;margin-top:0">
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem">Hằng số
+        <select id="cosmicConstant" style="width:120px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+          <option value="pi" selected>π (Pi)</option>
+          <option value="e">e (Euler)</option>
+          <option value="phi">φ (Golden ratio)</option>
+          <option value="c">c (Tốc độ ánh sáng)</option>
+          <option value="h">h (Planck)</option>
+          <option value="G">G (Hấp dẫn)</option>
+          <option value="sqrt2">√2</option>
+          <option value="sqrt3">√3</option>
+        </select>
+      </label>
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem;margin-left:8px">Hạt giống (seed)
+        <input type="number" id="cosmicSeed" value="1" style="width:90px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+      </label>
+      <button type="button" class="btn-blue btn-small" id="btnCosmicGen">Sinh dãy</button>
+      <button type="button" class="btn-outline btn-small" id="btnCosmicApply" disabled>Đưa vào ô chọn</button>
+      <button type="button" class="btn-gold btn-small" id="btnCosmicAdd" disabled>Thêm thẳng vào vé</button>
+    </div>
+    <div class="msg" id="cosmicMsg"></div>
+    <div class="tlist" id="cosmicOut" style="max-height:none;margin-top:6px"></div>
+  </section>
+
+  <section class="card" id="fractalPanel">
+    <div class="panel-title">🌀 Sinh số Fractal (Mandelbrot/Julia)</div>
+    <div class="hint">Sinh 6 chữ số deterministically từ seed bằng Fractal: khởi tạo tham số từ seed, tính escape time cho mỗi điểm lưới, lấy các điểm escape ánh xạ sang 0–9.</div>
+    <div class="btnrow" style="justify-content:flex-start;margin-top:0">
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem">Loại Fractal
+        <select id="fractalType" style="width:120px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+          <option value="mandelbrot" selected>Mandelbrot</option>
+          <option value="julia">Julia</option>
+        </select>
+      </label>
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem;margin-left:8px">Hạt giống (seed)
+        <input type="number" id="fractalSeed" value="1" style="width:90px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+      </label>
+      <button type="button" class="btn-blue btn-small" id="btnFractalGen">Sinh dãy</button>
+      <button type="button" class="btn-outline btn-small" id="btnFractalApply" disabled>Đưa vào ô chọn</button>
+      <button type="button" class="btn-gold btn-small" id="btnFractalAdd" disabled>Thêm thẳng vào vé</button>
+    </div>
+    <div class="msg" id="fractalMsg"></div>
+    <div class="tlist" id="fractalOut" style="max-height:none;margin-top:6px"></div>
+  </section>
+
+  <section class="card" id="ichingPanel">
+    <div class="panel-title">☯ Sinh số Kinh Dịch / Bát quái (I Ching)</div>
+    <div class="hint">Sinh 6 chữ số deterministically từ seed bằng 64 quẻ Kinh Dịch: mỗi quẻ = 6 hào (6 bit), determinism từ seed, ánh xạ sang 0–9.</div>
+    <div class="btnrow" style="justify-content:flex-start;margin-top:0">
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem">Hạt giống (seed)
+        <input type="number" id="ichingSeed" value="1" style="width:100px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+      </label>
+      <button type="button" class="btn-blue btn-small" id="btnIchingGen">Sinh dãy</button>
+      <button type="button" class="btn-outline btn-small" id="btnIchingApply" disabled>Đưa vào ô chọn</button>
+      <button type="button" class="btn-gold btn-small" id="btnIchingAdd" disabled>Thêm thẳng vào vé</button>
+    </div>
+    <div class="msg" id="ichingMsg"></div>
+    <div class="tlist" id="ichingOut" style="max-height:none;margin-top:6px"></div>
+  </section>
+
+  <section class="card" id="tsPanel">
+    <div class="panel-title">📈 Sinh số Phân tích chuỗi thời gian (Time Series)</div>
+    <div class="hint">Phân tích lịch sửDigits: tính EMA và xu hướng (trend) cho mỗi chữ số 0–9, dự đoán số "nóng" và đang tăng tần suất, deterministically từ seed.</div>
+    <div class="btnrow" style="justify-content:flex-start;margin-top:0">
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem">Hạt giống (seed)
+        <input type="number" id="tsSeed" value="1" style="width:90px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+      </label>
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem;margin-left:8px">Cửa sổ (vé)
+        <select id="tsWindow" style="width:100px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+          <option value="10">10 vé</option>
+          <option value="20" selected>20 vé</option>
+          <option value="50">50 vé</option>
+        </select>
+      </label>
+      <button type="button" class="btn-blue btn-small" id="btnTsGen">Sinh dãy</button>
+      <button type="button" class="btn-outline btn-small" id="btnTsApply" disabled>Đưa vào ô chọn</button>
+      <button type="button" class="btn-gold btn-small" id="btnTsAdd" disabled>Thêm thẳng vào vé</button>
+    </div>
+    <div class="msg" id="tsMsg"></div>
+    <div class="tlist" id="tsOut" style="max-height:none;margin-top:6px"></div>
+  </section>
+
+  <section class="card" id="bayesianPanel">
+    <div class="panel-title">📊 Sinh số Bayesian Inference</div>
+    <div class="hint">Cập nhật xác suất posterior cho từng chữ số 0–9 dựa trên lịch sửDigits (prior uniform × likelihood từ tần suất). Sinh deterministically từ seed.</div>
+    <div class="btnrow" style="justify-content:flex-start;margin-top:0">
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem">Hạt giống (seed)
+        <input type="number" id="bayesianSeed" value="1" style="width:90px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+      </label>
+      <button type="button" class="btn-blue btn-small" id="btnBayesianGen">Sinh dãy</button>
+      <button type="button" class="btn-outline btn-small" id="btnBayesianApply" disabled>Đưa vào ô chọn</button>
+      <button type="button" class="btn-gold btn-small" id="btnBayesianAdd" disabled>Thêm thẳng vào vé</button>
+    </div>
+    <div class="msg" id="bayesianMsg"></div>
+    <div class="tlist" id="bayesianOut" style="max-height:none;margin-top:6px"></div>
+  </section>
+
+  <section class="card" id="clusteringPanel">
+    <div class="panel-title">🎯 Sinh số Clustering (k-means)</div>
+    <div class="hint">Phân cụm k-means trên lịch sửDigits: nhóm chữ số theo tần suất/gap, chọn cluster "nóng" (cao tần suất), sinh deterministically từ seed.</div>
+    <div class="btnrow" style="justify-content:flex-start;margin-top:0">
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem">Hạt giống (seed)
+        <input type="number" id="clusteringSeed" value="1" style="width:90px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+      </label>
+      <button type="button" class="btn-blue btn-small" id="btnClusteringGen">Sinh dãy</button>
+      <button type="button" class="btn-outline btn-small" id="btnClusteringApply" disabled>Đưa vào ô chọn</button>
+      <button type="button" class="btn-gold btn-small" id="btnClusteringAdd" disabled>Thêm thẳng vào vé</button>
+    </div>
+    <div class="msg" id="clusteringMsg"></div>
+    <div class="tlist" id="clusteringOut" style="max-height:none;margin-top:6px"></div>
+  </section>
+
+  <section class="card" id="fourierPanel">
+    <div class="panel-title">🌊 Sinh số Phân tích Fourier (sóng)</div>
+    <div class="hint">DFT trên chuỗi tần suất từng chữ số 0–9 theo thời gian, tìm tần số có biên độ lớn nhất, xếp hạng chữ số theo biên độ, sinh deterministically từ seed.</div>
+    <div class="btnrow" style="justify-content:flex-start;margin-top:0">
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem">Hạt giống (seed)
+        <input type="number" id="fourierSeed" value="1" style="width:90px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+      </label>
+      <button type="button" class="btn-blue btn-small" id="btnFourierGen">Sinh dãy</button>
+      <button type="button" class="btn-outline btn-small" id="btnFourierApply" disabled>Đưa vào ô chọn</button>
+      <button type="button" class="btn-gold btn-small" id="btnFourierAdd" disabled>Thêm thẳng vào vé</button>
+    </div>
+    <div class="msg" id="fourierMsg"></div>
+    <div class="tlist" id="fourierOut" style="max-height:none;margin-top:6px"></div>
+  </section>
+
+  <section class="card" id="geneticPanel">
+    <div class="panel-title">🧬 Sinh số Genetic Algorithm</div>
+    <div class="hint">Tối ưu vé 6 chữ số theo hàm fitness (cân bằng chẵn/lẻ, cao/thấp, tổng mục tiêu) qua selection, crossover, mutation deterministically từ seed.</div>
+    <div class="btnrow" style="justify-content:flex-start;margin-top:0">
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem">Hạt giống (seed)
+        <input type="number" id="geneticSeed" value="1" style="width:90px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+      </label>
+      <button type="button" class="btn-blue btn-small" id="btnGeneticGen">Sinh dãy</button>
+      <button type="button" class="btn-outline btn-small" id="btnGeneticApply" disabled>Đưa vào ô chọn</button>
+      <button type="button" class="btn-gold btn-small" id="btnGeneticAdd" disabled>Thêm thẳng vào vé</button>
+    </div>
+    <div class="msg" id="geneticMsg"></div>
+    <div class="tlist" id="geneticOut" style="max-height:none;margin-top:6px"></div>
+  </section>
+
+  <section class="card" id="zodiacPanel">
+    <div class="panel-title">♈ Sinh số Cung hoàng đạo (Western Zodiac)</div>
+    <div class="hint">Sinh 6 chữ số deterministically từ seed bằng 12 cung hoàng đạo phương Tây: ánh xạ cung → chữ số, chọn deterministically từ seed.</div>
+    <div class="btnrow" style="justify-content:flex-start;margin-top:0">
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem">Hạt giống (seed)
+        <input type="number" id="zodiacSeed" value="1" style="width:90px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+      </label>
+      <button type="button" class="btn-blue btn-small" id="btnZodiacGen">Sinh dãy</button>
+      <button type="button" class="btn-outline btn-small" id="btnZodiacApply" disabled>Đưa vào ô chọn</button>
+      <button type="button" class="btn-gold btn-small" id="btnZodiacAdd" disabled>Thêm thẳng vào vé</button>
+    </div>
+    <div class="msg" id="zodiacMsg"></div>
+    <div class="tlist" id="zodiacOut" style="max-height:none;margin-top:6px"></div>
+  </section>
+
+  <section class="card" id="tarotPanel">
+    <div class="panel-title">🃏 Sinh số Tarot (22 Major Arcana)</div>
+    <div class="hint">Sinh 6 chữ số deterministically từ seed bằng 22 lá Major Arcana: ánh xạ lá → chữ số, chọn deterministically từ seed.</div>
+    <div class="btnrow" style="justify-content:flex-start;margin-top:0">
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem">Hạt giống (seed)
+        <input type="number" id="tarotSeed" value="1" style="width:90px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+      </label>
+      <button type="button" class="btn-blue btn-small" id="btnTarotGen">Sinh dãy</button>
+      <button type="button" class="btn-outline btn-small" id="btnTarotApply" disabled>Đưa vào ô chọn</button>
+      <button type="button" class="btn-gold btn-small" id="btnTarotAdd" disabled>Thêm thẳng vào vé</button>
+    </div>
+    <div class="msg" id="tarotMsg"></div>
+    <div class="tlist" id="tarotOut" style="max-height:none;margin-top:6px"></div>
+  </section>
+
+  <section class="card" id="runesPanel">
+    <div class="panel-title">ᚱ Sinh số Runes (Elder Futhark)</div>
+    <div class="hint">Sinh 6 chữ số deterministically từ seed bằng 24 rune Elder Futhark: ánh xạ rune → chữ số, chọn deterministically từ seed.</div>
+    <div class="btnrow" style="justify-content:flex-start;margin-top:0">
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem">Hạt giống (seed)
+        <input type="number" id="runesSeed" value="1" style="width:90px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+      </label>
+      <button type="button" class="btn-blue btn-small" id="btnRunesGen">Sinh dãy</button>
+      <button type="button" class="btn-outline btn-small" id="btnRunesApply" disabled>Đưa vào ô chọn</button>
+      <button type="button" class="btn-gold btn-small" id="btnRunesAdd" disabled>Thêm thẳng vào vé</button>
+    </div>
+    <div class="msg" id="runesMsg"></div>
+    <div class="tlist" id="runesOut" style="max-height:none;margin-top:6px"></div>
+  </section>
+
+  <section class="card" id="oraclePanel">
+    <div class="panel-title">🔮 Sinh số Oracle (44 lá)</div>
+    <div class="hint">Sinh 6 chữ số deterministically từ seed bằng bộ bài Oracle 44 lá: ánh xạ lá → chữ số, chọn deterministically từ seed.</div>
+    <div class="btnrow" style="justify-content:flex-start;margin-top:0">
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem">Hạt giống (seed)
+        <input type="number" id="oracleSeed" value="1" style="width:90px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+      </label>
+      <button type="button" class="btn-blue btn-small" id="btnOracleGen">Sinh dãy</button>
+      <button type="button" class="btn-outline btn-small" id="btnOracleApply" disabled>Đưa vào ô chọn</button>
+      <button type="button" class="btn-gold btn-small" id="btnOracleAdd" disabled>Thêm thẳng vào vé</button>
+    </div>
+    <div class="msg" id="oracleMsg"></div>
+    <div class="tlist" id="oracleOut" style="max-height:none;margin-top:6px"></div>
+  </section>
+
+  <section class="card" id="kabbalahPanel">
+    <div class="panel-title">✡ Sinh số Kabbalah / Gematria</div>
+    <div class="hint">Sinh 6 chữ số deterministically từ seed bằng Gematria: ánh xạ chữ cái Latin sang giá trị số học, deterministically từ seed.</div>
+    <div class="btnrow" style="justify-content:flex-start;margin-top:0">
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem">Hạt giống (seed)
+        <input type="number" id="kabbalahSeed" value="1" style="width:90px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+      </label>
+      <button type="button" class="btn-blue btn-small" id="btnKabbalahGen">Sinh dãy</button>
+      <button type="button" class="btn-outline btn-small" id="btnKabbalahApply" disabled>Đưa vào ô chọn</button>
+      <button type="button" class="btn-gold btn-small" id="btnKabbalahAdd" disabled>Thêm thẳng vào vé</button>
+    </div>
+    <div class="msg" id="kabbalahMsg"></div>
+    <div class="tlist" id="kabbalahOut" style="max-height:none;margin-top:6px"></div>
+  </section>
+
+  <section class="card" id="sacredPanel">
+    <div class="panel-title">🔺 Sinh số Sacred Geometry</div>
+    <div class="hint">Sinh 6 chữ số deterministically từ seed bằng tỷ lệ vàng (φ), Fibonacci spiral, Flower of Life: ánh xạ tỷ lệ → chữ số, deterministically từ seed.</div>
+    <div class="btnrow" style="justify-content:flex-start;margin-top:0">
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem">Hạt giống (seed)
+        <input type="number" id="sacredSeed" value="1" style="width:90px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+      </label>
+      <button type="button" class="btn-blue btn-small" id="btnSacredGen">Sinh dãy</button>
+      <button type="button" class="btn-outline btn-small" id="btnSacredApply" disabled>Đưa vào ô chọn</button>
+      <button type="button" class="btn-gold btn-small" id="btnSacredAdd" disabled>Thêm thẳng vào vé</button>
+    </div>
+    <div class="msg" id="sacredMsg"></div>
+    <div class="tlist" id="sacredOut" style="max-height:none;margin-top:6px"></div>
+  </section>
+
+  <section class="card" id="hermeticPanel">
+    <div class="panel-title">⚗ Sinh số Hermetic / Alchemy (3 nguyên tố)</div>
+    <div class="hint">Sinh 6 chữ số deterministically từ seed bằng 3 nguyên tố giả kim (sulfur, mercury, salt): ánh xạ nguyên tố → chữ số, deterministically từ seed.</div>
+    <div class="btnrow" style="justify-content:flex-start;margin-top:0">
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem">Hạt giống (seed)
+        <input type="number" id="hermeticSeed" value="1" style="width:90px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+      </label>
+      <button type="button" class="btn-blue btn-small" id="btnHermeticGen">Sinh dãy</button>
+      <button type="button" class="btn-outline btn-small" id="btnHermeticApply" disabled>Đưa vào ô chọn</button>
+      <button type="button" class="btn-gold btn-small" id="btnHermeticAdd" disabled>Thêm thẳng vào vé</button>
+    </div>
+    <div class="msg" id="hermeticMsg"></div>
+    <div class="tlist" id="hermeticOut" style="max-height:none;margin-top:6px"></div>
+  </section>
+
+  <section class="card" id="astrohousesPanel">
+    <div class="panel-title">🏠 Sinh số Astrological Houses</div>
+    <div class="hint">Sinh 6 chữ số deterministically từ seed bằng 12 nhà chiêm tinh (houses): ánh xạ nhà → chữ số, deterministically từ seed.</div>
+    <div class="btnrow" style="justify-content:flex-start;margin-top:0">
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem">Hạt giống (seed)
+        <input type="number" id="astrohousesSeed" value="1" style="width:90px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+      </label>
+      <button type="button" class="btn-blue btn-small" id="btnAstrohousesGen">Sinh dãy</button>
+      <button type="button" class="btn-outline btn-small" id="btnAstrohousesApply" disabled>Đưa vào ô chọn</button>
+      <button type="button" class="btn-gold btn-small" id="btnAstrohousesAdd" disabled>Thêm thẳng vào vé</button>
+    </div>
+    <div class="msg" id="astrohousesMsg"></div>
+    <div class="tlist" id="astrohousesOut" style="max-height:none;margin-top:6px"></div>
+  </section>
+
+  <section class="card" id="chaosPanel">
+    <div class="panel-title">🌪 Sinh số Chaos Theory (Butterfly effect)</div>
+    <div class="hint">Sinh 6 chữ số deterministically từ seed bằng attractor Lorenz/Rössler: tọa độ deterministically từ seed → ánh xạ → 0–9.</div>
+    <div class="btnrow" style="justify-content:flex-start;margin-top:0">
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem">Hạt giống (seed)
+        <input type="number" id="chaosSeed" value="1" style="width:90px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+      </label>
+      <button type="button" class="btn-blue btn-small" id="btnChaosGen">Sinh dãy</button>
+      <button type="button" class="btn-outline btn-small" id="btnChaosApply" disabled>Đưa vào ô chọn</button>
+      <button type="button" class="btn-gold btn-small" id="btnChaosAdd" disabled>Thêm thẳng vào vé</button>
+    </div>
+    <div class="msg" id="chaosMsg"></div>
+    <div class="tlist" id="chaosOut" style="max-height:none;margin-top:6px"></div>
+  </section>
+
+  <section class="card" id="alchemy7Panel">
+    <div class="panel-title">⚗ Sinh số Alchemy 7 kim loại</div>
+    <div class="hint">Sinh 6 chữ số deterministically từ seed bằng 7 kim loại giả kim (Au, Ag, Fe, Pb, Cu, Sn, Hg): ánh xạ kim loại → chữ số.</div>
+    <div class="btnrow" style="justify-content:flex-start;margin-top:0">
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem">Hạt giống (seed)
+        <input type="number" id="alchemy7Seed" value="1" style="width:90px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+      </label>
+      <button type="button" class="btn-blue btn-small" id="btnAlchemy7Gen">Sinh dãy</button>
+      <button type="button" class="btn-outline btn-small" id="btnAlchemy7Apply" disabled>Đưa vào ô chọn</button>
+      <button type="button" class="btn-gold btn-small" id="btnAlchemy7Add" disabled>Thêm thẳng vào vé</button>
+    </div>
+    <div class="msg" id="alchemy7Msg"></div>
+    <div class="tlist" id="alchemy7Out" style="max-height:none;margin-top:6px"></div>
+  </section>
+
+  <section class="card" id="quantumPanel">
+    <div class="panel-title">⚛ Sinh số Quantum RNG (mô phỏng)</div>
+    <div class="hint">Sinh 6 chữ số deterministically từ seed bằng mô phỏng quantum random: PRNG deterministically từ seed → ánh xạ → 0–9.</div>
+    <div class="btnrow" style="justify-content:flex-start;margin-top:0">
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem">Hạt giống (seed)
+        <input type="number" id="quantumSeed" value="1" style="width:90px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+      </label>
+      <button type="button" class="btn-blue btn-small" id="btnQuantumGen">Sinh dãy</button>
+      <button type="button" class="btn-outline btn-small" id="btnQuantumApply" disabled>Đưa vào ô chọn</button>
+      <button type="button" class="btn-gold btn-small" id="btnQuantumAdd" disabled>Thêm thẳng vào vé</button>
+    </div>
+    <div class="msg" id="quantumMsg"></div>
+    <div class="tlist" id="quantumOut" style="max-height:none;margin-top:6px"></div>
+  </section>
+
+  <section class="card" id="blockchainPanel">
+    <div class="panel-title">⛓ Sinh số Blockchain hash-based</div>
+    <div class="hint">Sinh 6 chữ số deterministically từ seed bằng hash: SHA-256 deterministically từ seed → ánh xạ byte → 0–9.</div>
+    <div class="btnrow" style="justify-content:flex-start;margin-top:0">
+      <label class="muted" style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem">Hạt giống (seed)
+        <input type="number" id="blockchainSeed" value="1" style="width:90px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.15);color:#f8fafc;border-radius:6px;padding:5px 8px;font-size:.82rem">
+      </label>
+      <button type="button" class="btn-blue btn-small" id="btnBlockchainGen">Sinh dãy</button>
+      <button type="button" class="btn-outline btn-small" id="btnBlockchainApply" disabled>Đưa vào ô chọn</button>
+      <button type="button" class="btn-gold btn-small" id="btnBlockchainAdd" disabled>Thêm thẳng vào vé</button>
+    </div>
+    <div class="msg" id="blockchainMsg"></div>
+    <div class="tlist" id="blockchainOut" style="max-height:none;margin-top:6px"></div>
+  </section>
+
   <section class="card">
     <div class="panel-title">🔢 Chu trình 18 lượt quay</div>
     <div class="steps" id="steps"></div>
@@ -375,6 +803,31 @@
   let draws = loadDraws();          // [{ id, time, nums:[18 chuỗi 6 số] }]
   let lastSug = [];
   let lastEnneagram = null;  // chuỗi 6 ký tự
+  let lastPrng = null;
+  let lastMarkov = null;
+  let lastCa = null;
+  let lastNn = null;
+  let lastNum = null;
+  let lastCosmic = null;
+  let lastFractal = null;
+  let lastIching = null;
+  let lastTs = null;
+  let lastBayesian = null;
+  let lastClustering = null;
+  let lastFourier = null;
+  let lastGenetic = null;
+  let lastZodiac = null;
+  let lastTarot = null;
+  let lastRunes = null;
+  let lastOracle = null;
+  let lastKabbalah = null;
+  let lastSacred = null;
+  let lastHermetic = null;
+  let lastAstrohouses = null;
+  let lastChaos = null;
+  let lastAlchemy7 = null;
+  let lastQuantum = null;
+  let lastBlockchain = null;
 
   function rot(x, y, a) { const c = Math.cos(a), s = Math.sin(a); return [x * c - y * s, x * s + y * c]; }
   function ease(k) { return k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; }
@@ -402,6 +855,35 @@
       h2 = ((h2 << 5) - h2 + c) | 0;
     }
     return [h1 || 1, h2 || 1];
+  }
+
+  // ---------- Helpers ported từ Keno (dành cho 6 chữ số 0–9) ----------
+  function prngSeedValue(raw) {
+    const s = Math.trunc(Number(raw) || 0);
+    return s <= 0 ? 1 : s & 0xFFFFFFFF;
+  }
+  function xorshiftNext(x) {
+    x ^= (x << 13) & 0xFFFFFFFF;
+    x ^= (x >>> 17) & 0xFFFFFFFF;
+    x ^= (x << 5) & 0xFFFFFFFF;
+    return x & 0xFFFFFFFF;
+  }
+  function lcgNext(state) {
+    return (1664525 * state + 1013904223) & 0xFFFFFFFF;
+  }
+  function allDigits() { return Array.from({ length: 10 }, (_, i) => i); }
+  function flattenDrawDigits(draws) {
+    const out = [];
+    for (const d of (draws || [])) {
+      for (const s of (d.nums || [])) {
+        for (const ch of String(s)) out.push(Number(ch));
+      }
+    }
+    return out;
+  }
+  function flashMsg(id, msg, ok) {
+    const m = $(id);
+    if (m) { m.className = 'msg ' + (ok ? 'ok' : 'err'); m.textContent = msg; }
   }
 
   class SeededRNG {
@@ -533,7 +1015,7 @@
   function pad3to6(n) { return String(n).padStart(6, '0'); }
 
   // ---------- Enneagram (sinh dãy) ----------
-  const FLOW_MAP = { 1: 4, 4: 2, 2: 8, 8: 5, 5: 7, 7: 1, 9: 3, 3: 6, 6: 9 };
+  const FLOW_MAP = { 0: 9, 1: 4, 4: 2, 2: 8, 8: 5, 5: 7, 7: 1, 9: 3, 3: 6, 6: 9 };
 
   function normalizeEnne(n) {
     n = Math.abs(Math.trunc(Number(n) || 0));
@@ -1211,6 +1693,57 @@
     $('btnClearStats').disabled = v;
     $('btnEnnApply').disabled = v || !lastEnneagram;
     $('btnEnnAdd').disabled = v || !lastEnneagram;
+    // 25 thuật toán sinh số port từ Keno
+    $('btnPrngApply').disabled = v || !lastPrng;
+    $('btnPrngAdd').disabled = v || !lastPrng;
+    $('btnMarkovApply').disabled = v || !lastMarkov;
+    $('btnMarkovAdd').disabled = v || !lastMarkov;
+    $('btnCaApply').disabled = v || !lastCa;
+    $('btnCaAdd').disabled = v || !lastCa;
+    $('btnNnApply').disabled = v || !lastNn;
+    $('btnNnAdd').disabled = v || !lastNn;
+    $('btnNumApply').disabled = v || !lastNum;
+    $('btnNumAdd').disabled = v || !lastNum;
+    $('btnCosmicApply').disabled = v || !lastCosmic;
+    $('btnCosmicAdd').disabled = v || !lastCosmic;
+    $('btnFractalApply').disabled = v || !lastFractal;
+    $('btnFractalAdd').disabled = v || !lastFractal;
+    $('btnIchingApply').disabled = v || !lastIching;
+    $('btnIchingAdd').disabled = v || !lastIching;
+    $('btnTsApply').disabled = v || !lastTs;
+    $('btnTsAdd').disabled = v || !lastTs;
+    $('btnBayesianApply').disabled = v || !lastBayesian;
+    $('btnBayesianAdd').disabled = v || !lastBayesian;
+    $('btnClusteringApply').disabled = v || !lastClustering;
+    $('btnClusteringAdd').disabled = v || !lastClustering;
+    $('btnFourierApply').disabled = v || !lastFourier;
+    $('btnFourierAdd').disabled = v || !lastFourier;
+    $('btnGeneticApply').disabled = v || !lastGenetic;
+    $('btnGeneticAdd').disabled = v || !lastGenetic;
+    $('btnZodiacApply').disabled = v || !lastZodiac;
+    $('btnZodiacAdd').disabled = v || !lastZodiac;
+    $('btnTarotApply').disabled = v || !lastTarot;
+    $('btnTarotAdd').disabled = v || !lastTarot;
+    $('btnRunesApply').disabled = v || !lastRunes;
+    $('btnRunesAdd').disabled = v || !lastRunes;
+    $('btnOracleApply').disabled = v || !lastOracle;
+    $('btnOracleAdd').disabled = v || !lastOracle;
+    $('btnKabbalahApply').disabled = v || !lastKabbalah;
+    $('btnKabbalahAdd').disabled = v || !lastKabbalah;
+    $('btnSacredApply').disabled = v || !lastSacred;
+    $('btnSacredAdd').disabled = v || !lastSacred;
+    $('btnHermeticApply').disabled = v || !lastHermetic;
+    $('btnHermeticAdd').disabled = v || !lastHermetic;
+    $('btnAstrohousesApply').disabled = v || !lastAstrohouses;
+    $('btnAstrohousesAdd').disabled = v || !lastAstrohouses;
+    $('btnChaosApply').disabled = v || !lastChaos;
+    $('btnChaosAdd').disabled = v || !lastChaos;
+    $('btnAlchemy7Apply').disabled = v || !lastAlchemy7;
+    $('btnAlchemy7Add').disabled = v || !lastAlchemy7;
+    $('btnQuantumApply').disabled = v || !lastQuantum;
+    $('btnQuantumAdd').disabled = v || !lastQuantum;
+    $('btnBlockchainApply').disabled = v || !lastBlockchain;
+    $('btnBlockchainAdd').disabled = v || !lastBlockchain;
     setWheelsLocked(v);
   }
 
@@ -1403,6 +1936,1732 @@
   resize();
   drums.forEach(d => randomizeBalls(d));
   requestAnimationFrame(t => { last = t; loop(t); });
+
+  // ============================================================
+  // 25 thuật toán sinh số port từ Keno (fixed 6 chữ số 0–9)
+  // Mỗi hàm: generateX(seed) -> { ticket: "6-digit string", seed, ...meta }
+  // Vé XSMN: 6 chữ số, có thể lặp, có thể bắt đầu bằng 0, giữ dạng chuỗi.
+  // ============================================================
+
+  // ---------- PRNG (LCG / Xorshift32) ----------
+  function generatePrng(seed, type) {
+    const k = 6;
+    const state0 = prngSeedValue(seed);
+    const used = new Set();
+    const out = [];
+    let state = state0;
+    let safety = 0;
+    while (out.length < k && safety < 2000) {
+      safety++;
+      state = type === 'xorshift' ? xorshiftNext(state) : lcgNext(state);
+      const n = state % 10;
+      if (!used.has(n)) { used.add(n); out.push(String(n)); }
+    }
+    if (out.length < k) {
+      const rest = allDigits().filter(n => !used.has(n));
+      for (const n of rest) { out.push(String(n)); if (out.length >= k) break; }
+    }
+    return { ticket: (out.map(function(x){var s=String(x); return /^\d$/.test(s)?s:'0';}).join('')+'000000').slice(0,6), seed: state0, type };
+  }
+
+  $('btnPrngGen').addEventListener('click', () => {
+    const seed = prngSeedValue($('prngSeed').value);
+    const type = $('prngType').value;
+    const res = generatePrng(seed, type);
+    lastPrng = res.ticket;
+    const chips = lastPrng.split('').map(d => `<span class="sc">${d}</span>`).join('');
+    const why = 'Sinh deterministically từ seed <b>' + res.seed + '</b> bằng <b>' + (res.type === 'xorshift' ? 'Xorshift32' : 'LCG') + '</b>. Cùng seed sẽ sinh lại chính xác vé này.';
+    $('prngOut').innerHTML = `<div class="sugchips">${chips}</div><div class="why">${why}</div>`;
+    $('btnPrngApply').disabled = false;
+    $('btnPrngAdd').disabled = false;
+    flashMsg('prngMsg', 'Đã sinh dãy ' + lastPrng.length + ' chữ số.', true);
+  });
+  $('btnPrngApply').addEventListener('click', () => {
+    if (!lastPrng) return;
+    if (busy) { flashMsg('prngMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    setTicket(lastPrng);
+    flashMsg('prngMsg', 'Đã đưa dãy PRNG vào ô chọn. Bấm “Thêm dãy vào vé” để lưu.', true);
+  });
+  $('btnPrngAdd').addEventListener('click', () => {
+    if (!lastPrng) return;
+    if (busy) { flashMsg('prngMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    if (addTicketNum(lastPrng)) flashMsg('prngMsg', 'Đã thêm dãy PRNG.', true);
+  });
+
+  // ---------- Markov chain ----------
+  function buildMarkovMatrixDigits(digits) {
+    const count = Array.from({ length: 10 }, () => new Array(10).fill(0));
+    if (!digits || !digits.length) return null;
+    for (let i = 0; i + 1 < digits.length; i++) {
+      const a = digits[i], b = digits[i + 1];
+      count[a][b]++;
+    }
+    const prob = Array.from({ length: 10 }, () => new Array(10).fill(0));
+    for (let a = 0; a < 10; a++) {
+      let sum = 0;
+      for (let b = 0; b < 10; b++) sum += count[a][b];
+      if (sum > 0) {
+        for (let b = 0; b < 10; b++) prob[a][b] = count[a][b] / sum;
+      }
+    }
+    return { count, prob };
+  }
+  function markovPickNextDigits(cur, prob, rng, used) {
+    const row = prob && prob[cur];
+    let sum = 0;
+    if (row) for (let b = 0; b < 10; b++) if (!used.has(b)) sum += row[b];
+    if (sum > 0) {
+      const r = rng() * sum;
+      let acc = 0;
+      for (let b = 0; b < 10; b++) {
+        if (used.has(b)) continue;
+        acc += row[b];
+        if (r < acc) return b;
+      }
+      for (let b = 9; b >= 0; b--) if (!used.has(b)) return b;
+    }
+    const candidates = [];
+    for (let b = 0; b < 10; b++) if (!used.has(b)) candidates.push(b);
+    if (!candidates.length) return null;
+    return candidates[Math.floor(rng() * candidates.length)];
+  }
+  function generateMarkov(seed) {
+    const k = 6;
+    const state0 = prngSeedValue(seed);
+    const digits = flattenDrawDigits(draws);
+    const mat = buildMarkovMatrixDigits(digits);
+    const prob = mat ? mat.prob : null;
+    let rngState = state0;
+    const rng = () => { rngState = xorshiftNext(rngState); return rngState / 0x100000000; };
+    const used = new Set();
+    const out = [];
+    let cur = state0 % 10;
+    let safety = 0;
+    while (out.length < k && safety < 2000) {
+      safety++;
+      if (!used.has(cur)) { used.add(cur); out.push(String(cur)); }
+      const next = markovPickNextDigits(cur, prob, rng, used);
+      if (next === null) break;
+      cur = next;
+    }
+    if (out.length < k) {
+      const rest = allDigits().filter(n => !used.has(n));
+      for (const n of rest) { out.push(String(n)); if (out.length >= k) break; }
+    }
+    return { ticket: (out.map(function(x){var s=String(x); return /^\d$/.test(s)?s:'0';}).join('')+'000000').slice(0,6), seed: state0, hadData: !!(mat) };
+  }
+
+  $('btnMarkovGen').addEventListener('click', () => {
+    const seed = prngSeedValue($('markovSeed').value);
+    const res = generateMarkov(seed);
+    lastMarkov = res.ticket;
+    const chips = lastMarkov.split('').map(d => `<span class="sc">${d}</span>`).join('');
+    const why = (res.hadData
+      ? 'Sinh từ ma trận chuyển tiếp dựa trên ' + draws.length + ' vé đã lưu. Seed <b>' + res.seed + '</b> ⇒ tái lập cùng dãy.'
+      : 'Chưa có vé nào được lưu ⇒ sinh ngẫu nhiên deterministic từ seed <b>' + res.seed + '</b>.');
+    $('markovOut').innerHTML = `<div class="sugchips">${chips}</div><div class="why">${why}</div>`;
+    $('btnMarkovApply').disabled = false;
+    $('btnMarkovAdd').disabled = false;
+    flashMsg('markovMsg', 'Đã sinh dãy ' + lastMarkov.length + ' chữ số.', true);
+  });
+  $('btnMarkovApply').addEventListener('click', () => {
+    if (!lastMarkov) return;
+    if (busy) { flashMsg('markovMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    setTicket(lastMarkov);
+    flashMsg('markovMsg', 'Đã đưa dãy Markov vào ô chọn. Bấm “Thêm dãy vào vé” để lưu.', true);
+  });
+  $('btnMarkovAdd').addEventListener('click', () => {
+    if (!lastMarkov) return;
+    if (busy) { flashMsg('markovMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    if (addTicketNum(lastMarkov)) flashMsg('markovMsg', 'Đã thêm dãy Markov.', true);
+  });
+
+  // ---------- Cellular Automata (Wolfram 30/90/110) ----------
+  function wolframRule(rule) {
+    const r = Number(rule);
+    return function (left, center, right) {
+      const idx = (left << 2) | (center << 1) | right;
+      return (r >> idx) & 1;
+    };
+  }
+  function generateCa(seed, rule) {
+    const k = 6;
+    const state0 = prngSeedValue(seed);
+    const ruleFn = wolframRule(rule);
+    let rngState = state0;
+    const rng = () => { rngState = xorshiftNext(rngState); return rngState / 0x100000000; };
+    const WIDTH = 10;
+    const ROWS = 80;
+    const first = new Array(WIDTH);
+    for (let j = 0; j < WIDTH; j++) first[j] = rng() < 0.5 ? 1 : 0;
+    const cells = [first];
+    for (let t = 0; t < ROWS - 1; t++) {
+      const prev = cells[cells.length - 1];
+      const next = new Array(WIDTH);
+      for (let i = 0; i < WIDTH; i++) {
+        const left = prev[(i - 1 + WIDTH) % WIDTH];
+        const center = prev[i];
+        const right = prev[(i + 1) % WIDTH];
+        next[i] = ruleFn(left, center, right);
+      }
+      cells.push(next);
+    }
+    const lastRow = cells[cells.length - 1];
+    const ones = [];
+    for (let i = 0; i < WIDTH; i++) if (lastRow[i] === 1) ones.push(i);
+    const used = new Set();
+    const out = [];
+    const shuffled = [...ones];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    for (const n of shuffled) {
+      if (!used.has(n)) { used.add(n); out.push(String(n)); if (out.length >= k) break; }
+    }
+    if (out.length < k) {
+      const rest = allDigits().filter(n => !used.has(n));
+      for (const n of rest) { out.push(String(n)); if (out.length >= k) break; }
+    }
+    return { ticket: (out.map(function(x){var s=String(x); return /^\d$/.test(s)?s:'0';}).join('')+'000000').slice(0,6), seed: state0, rule, onesCount: ones.length };
+  }
+
+  $('btnCaGen').addEventListener('click', () => {
+    const seed = prngSeedValue($('caSeed').value);
+    const rule = $('caRule').value;
+    const res = generateCa(seed, rule);
+    lastCa = res.ticket;
+    const chips = lastCa.split('').map(d => `<span class="sc">${d}</span>`).join('');
+    const why = 'Sinh deterministically từ seed <b>' + res.seed + '</b> bằng Cellular Automata Rule <b>' + res.rule + '</b> (' + res.onesCount + ' vị trí bit=1 ở hàng cuối, lấy ' + lastCa.length + ' chữ số). Cùng seed + rule ⇒ tái lập cùng dãy.';
+    $('caOut').innerHTML = `<div class="sugchips">${chips}</div><div class="why">${why}</div>`;
+    $('btnCaApply').disabled = false;
+    $('btnCaAdd').disabled = false;
+    flashMsg('caMsg', 'Đã sinh dãy ' + lastCa.length + ' chữ số.', true);
+  });
+  $('btnCaApply').addEventListener('click', () => {
+    if (!lastCa) return;
+    if (busy) { flashMsg('caMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    setTicket(lastCa);
+    flashMsg('caMsg', 'Đã đưa dãy Cellular Automata vào ô chọn. Bấm “Thêm dãy vào vé” để lưu.', true);
+  });
+  $('btnCaAdd').addEventListener('click', () => {
+    if (!lastCa) return;
+    if (busy) { flashMsg('caMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    if (addTicketNum(lastCa)) flashMsg('caMsg', 'Đã thêm dãy Cellular Automata.', true);
+  });
+
+  // ---------- Neural Network ----------
+  const NN_INPUT = 10;
+  const NN_HIDDEN = 8;
+  const NN_OUTPUT = 10;
+  function sigmoid(x) {
+    if (x > 500) return 1;
+    if (x < -500) return 0;
+    return 1 / (1 + Math.exp(-x));
+  }
+  function softmax(arr) {
+    let max = -Infinity;
+    for (let i = 0; i < arr.length; i++) if (arr[i] > max) max = arr[i];
+    const exps = arr.map(v => Math.exp(v - max));
+    const sum = exps.reduce((a, b) => a + b, 0);
+    return exps.map(v => v / sum);
+  }
+  function nnInitWeights(seed) {
+    let rngState = prngSeedValue(seed);
+    const rng = () => { rngState = xorshiftNext(rngState); return (rngState / 0x100000000) * 2 - 1; };
+    const scale = 0.1;
+    const W1 = Array.from({ length: NN_HIDDEN }, () => Array.from({ length: NN_INPUT }, () => rng() * scale));
+    const b1 = Array.from({ length: NN_HIDDEN }, () => rng() * scale);
+    const W2 = Array.from({ length: NN_OUTPUT }, () => Array.from({ length: NN_HIDDEN }, () => rng() * scale));
+    const b2 = Array.from({ length: NN_OUTPUT }, () => rng() * scale);
+    return { W1, b1, W2, b2 };
+  }
+  function nnForward(input, weights) {
+    const { W1, b1, W2, b2 } = weights;
+    const hidden = new Array(NN_HIDDEN);
+    for (let h = 0; h < NN_HIDDEN; h++) {
+      let sum = b1[h];
+      for (let i = 0; i < NN_INPUT; i++) sum += W1[h][i] * input[i];
+      hidden[h] = sigmoid(sum);
+    }
+    const out = new Array(NN_OUTPUT);
+    for (let o = 0; o < NN_OUTPUT; o++) {
+      let sum = b2[o];
+      for (let h = 0; h < NN_HIDDEN; h++) sum += W2[o][h] * hidden[h];
+      out[o] = sum;
+    }
+    return softmax(out);
+  }
+  function nnTrainDigits(digits, epochs, seed) {
+    const weights = nnInitWeights(seed);
+    const { W1, b1, W2, b2 } = weights;
+    const pairs = [];
+    if (digits && digits.length) {
+      for (let i = 0; i + 1 < digits.length; i++) {
+        const a = digits[i], b = digits[i + 1];
+        if (a >= 0 && a <= 9 && b >= 0 && b <= 9) pairs.push([a, b]);
+      }
+    }
+    if (!pairs.length) return { weights, trained: false };
+    const lr = 0.01;
+    for (let e = 0; e < epochs; e++) {
+      for (const [a, b] of pairs) {
+        const input = new Array(NN_INPUT).fill(0);
+        input[a] = 1;
+        const target = new Array(NN_OUTPUT).fill(0);
+        target[b] = 1;
+        const hidden = new Array(NN_HIDDEN);
+        for (let h = 0; h < NN_HIDDEN; h++) {
+          let sum = b1[h];
+          for (let i = 0; i < NN_INPUT; i++) sum += W1[h][i] * input[i];
+          hidden[h] = sigmoid(sum);
+        }
+        const out = new Array(NN_OUTPUT);
+        for (let o = 0; o < NN_OUTPUT; o++) {
+          let sum = b2[o];
+          for (let h = 0; h < NN_HIDDEN; h++) sum += W2[o][h] * hidden[h];
+          out[o] = sum;
+        }
+        const probs = softmax(out);
+        const dOut = probs.map((p, o) => p - target[o]);
+        const dHidden = new Array(NN_HIDDEN).fill(0);
+        for (let h = 0; h < NN_HIDDEN; h++) {
+          let s = 0;
+          for (let o = 0; o < NN_OUTPUT; o++) s += dOut[o] * W2[o][h];
+          dHidden[h] = s * hidden[h] * (1 - hidden[h]);
+        }
+        for (let o = 0; o < NN_OUTPUT; o++) {
+          for (let h = 0; h < NN_HIDDEN; h++) W2[o][h] -= lr * dOut[o] * hidden[h];
+          b2[o] -= lr * dOut[o];
+        }
+        for (let h = 0; h < NN_HIDDEN; h++) {
+          for (let i = 0; i < NN_INPUT; i++) W1[h][i] -= lr * dHidden[h] * input[i];
+          b1[h] -= lr * dHidden[h];
+        }
+      }
+    }
+    return { weights, trained: true, pairs: pairs.length };
+  }
+  function generateNn(seed, epochs) {
+    const k = 6;
+    const state0 = prngSeedValue(seed);
+    const epochsN = Math.max(1, Math.trunc(epochs) || 50);
+    const digits = flattenDrawDigits(draws);
+    const { weights, trained, pairs } = nnTrainDigits(digits, epochsN, state0);
+    let rngState = state0;
+    const rng = () => { rngState = xorshiftNext(rngState); return rngState / 0x100000000; };
+    const used = new Set();
+    const out = [];
+    let cur = state0 % 10;
+    let safety = 0;
+    while (out.length < k && safety < 2000) {
+      safety++;
+      const input = new Array(NN_INPUT).fill(0);
+      if (trained) input[cur] = 1;
+      else { for (let i = 0; i < NN_INPUT; i++) input[i] = 1 / NN_INPUT; }
+      const probs = trained ? nnForward(input, weights) : null;
+      let next = null;
+      if (probs) {
+        let sum = 0;
+        for (let n = 0; n < 10; n++) if (!used.has(n)) sum += probs[n];
+        if (sum > 0) {
+          const r = rng() * sum;
+          let acc = 0;
+          for (let n = 0; n < 10; n++) {
+            if (used.has(n)) continue;
+            acc += probs[n];
+            if (r < acc) { next = n; break; }
+          }
+          if (next === null) { for (let n = 9; n >= 0; n--) if (!used.has(n)) { next = n; break; } }
+        }
+      }
+      if (next === null) {
+        const candidates = [];
+        for (let n = 0; n < 10; n++) if (!used.has(n)) candidates.push(n);
+        if (!candidates.length) break;
+        next = candidates[Math.floor(rng() * candidates.length)];
+      }
+      if (!used.has(next)) { used.add(next); out.push(String(next)); }
+      cur = next;
+    }
+    if (out.length < k) {
+      const rest = allDigits().filter(n => !used.has(n));
+      for (const n of rest) { out.push(String(n)); if (out.length >= k) break; }
+    }
+    return { ticket: (out.map(function(x){var s=String(x); return /^\d$/.test(s)?s:'0';}).join('')+'000000').slice(0,6), seed: state0, trained, pairs: pairs || 0, epochs: epochsN };
+  }
+
+  $('btnNnGen').addEventListener('click', () => {
+    const seed = prngSeedValue($('nnSeed').value);
+    const epochs = Number($('nnEpochs').value);
+    const res = generateNn(seed, epochs);
+    lastNn = res.ticket;
+    const chips = lastNn.split('').map(d => `<span class="sc">${d}</span>`).join('');
+    const why = (res.trained
+      ? 'Huấn luyện trên ' + res.pairs + ' cặp từ ' + draws.length + ' vé, ' + res.epochs + ' epochs. Seed <b>' + res.seed + '</b> ⇒ tái lập cùng dãy.'
+      : 'Chưa có vé nào được lưu ⇒ sinh ngẫu nhiên deterministic từ seed <b>' + res.seed + '</b>.');
+    $('nnOut').innerHTML = `<div class="sugchips">${chips}</div><div class="why">${why}</div>`;
+    $('btnNnApply').disabled = false;
+    $('btnNnAdd').disabled = false;
+    flashMsg('nnMsg', 'Đã sinh dãy ' + lastNn.length + ' chữ số.', true);
+  });
+  $('btnNnApply').addEventListener('click', () => {
+    if (!lastNn) return;
+    if (busy) { flashMsg('nnMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    setTicket(lastNn);
+    flashMsg('nnMsg', 'Đã đưa dãy Neural Network vào ô chọn. Bấm “Thêm dãy vào vé” để lưu.', true);
+  });
+  $('btnNnAdd').addEventListener('click', () => {
+    if (!lastNn) return;
+    if (busy) { flashMsg('nnMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    if (addTicketNum(lastNn)) flashMsg('nnMsg', 'Đã thêm dãy Neural Network.', true);
+  });
+
+  // ---------- Numerology (Pythagorean) ----------
+  const PYTHAGOREAN = {
+    A:1,B:2,C:3,D:4,E:5,F:6,G:7,H:8,I:9,
+    J:1,K:2,L:3,M:4,N:5,O:6,P:7,Q:8,R:9,
+    S:1,T:2,U:3,V:4,W:5,X:6,Y:7,Z:8
+  };
+  function pythagoreanValue(ch) { return PYTHAGOREAN[ch.toUpperCase()] || 0; }
+  function reduceNumber(n) {
+    while (n > 9 && n !== 11 && n !== 22 && n !== 33) {
+      let s = 0;
+      const str = String(n);
+      for (let i = 0; i < str.length; i++) s += Number(str[i]);
+      n = s;
+    }
+    return n;
+  }
+  function lifePathNumber(birthdate) {
+    if (!birthdate) return null;
+    const parts = birthdate.split('-');
+    if (parts.length !== 3) return null;
+    const y = Number(parts[0]), m = Number(parts[1]), d = Number(parts[2]);
+    if (!y || !m || !d) return null;
+    const sum = String(y).split('').reduce((a,c)=>a+Number(c),0)
+              + String(m).split('').reduce((a,c)=>a+Number(c),0)
+              + String(d).split('').reduce((a,c)=>a+Number(c),0);
+    return reduceNumber(sum);
+  }
+  function nameNumber(name) {
+    if (!name || !name.trim()) return null;
+    let sum = 0;
+    const upper = name.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    for (let i = 0; i < upper.length; i++) {
+      const ch = upper[i];
+      if (/[A-Z]/.test(ch)) sum += pythagoreanValue(ch);
+    }
+    if (sum === 0) return null;
+    return reduceNumber(sum);
+  }
+  function numerologyCandidates(lifePath, nameNumber) {
+    const vals = [];
+    if (lifePath !== null) vals.push(lifePath);
+    if (nameNumber !== null) vals.push(nameNumber);
+    if (!vals.length) return [];
+    const mods = new Set(vals.map(v => v % 9));
+    const cands = [];
+    for (let n = 0; n <= 9; n++) { if (mods.has(n % 9)) cands.push(n); }
+    return cands;
+  }
+  function generateNumerology(seed, birthdate, name) {
+    const k = 6;
+    const state0 = prngSeedValue(seed);
+    const lp = lifePathNumber(birthdate);
+    const nn = nameNumber(name);
+    const hasData = lp !== null || nn !== null;
+    const cands = numerologyCandidates(lp, nn);
+    let rngState = state0;
+    const rng = () => { rngState = xorshiftNext(rngState); return rngState / 0x100000000; };
+    const used = new Set();
+    const out = [];
+    if (hasData && cands.length) {
+      const shuffled = [...cands];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      for (const n of shuffled) {
+        if (!used.has(n)) { used.add(n); out.push(String(n)); if (out.length >= k) break; }
+      }
+    }
+    if (out.length < k) {
+      const rest = allDigits().filter(n => !used.has(n));
+      for (let i = rest.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [rest[i], rest[j]] = [rest[j], rest[i]];
+      }
+      for (const n of rest) { out.push(String(n)); if (out.length >= k) break; }
+    }
+    return { ticket: (out.map(function(x){var s=String(x); return /^\d$/.test(s)?s:'0';}).join('')+'000000').slice(0,6), seed: state0, lifePath: lp, nameNumber: nn, hadData: hasData };
+  }
+
+  $('btnNumGen').addEventListener('click', () => {
+    const seed = prngSeedValue($('numSeed').value);
+    const birthdate = ($('numBirthdate').value || '').trim();
+    const name = ($('numName').value || '').trim();
+    const res = generateNumerology(seed, birthdate, name);
+    lastNum = res.ticket;
+    const chips = lastNum.split('').map(d => `<span class="sc">${d}</span>`).join('');
+    const whyParts = [];
+    if (res.lifePath !== null) whyParts.push('Số đường đời: <b>' + res.lifePath + '</b>');
+    if (res.nameNumber !== null) whyParts.push('Số tên: <b>' + res.nameNumber + '</b>');
+    const why = (res.hadData
+      ? whyParts.join(' · ') + '. Seed <b>' + res.seed + '</b> ⇒ tái lập cùng dãy.'
+      : 'Chưa nhập ngày sinh/tên ⇒ sinh ngẫu nhiên deterministic từ seed <b>' + res.seed + '</b>.');
+    $('numOut').innerHTML = `<div class="sugchips">${chips}</div><div class="why">${why}</div>`;
+    $('btnNumApply').disabled = false;
+    $('btnNumAdd').disabled = false;
+    flashMsg('numMsg', 'Đã sinh dãy ' + lastNum.length + ' chữ số.', true);
+  });
+  $('btnNumApply').addEventListener('click', () => {
+    if (!lastNum) return;
+    if (busy) { flashMsg('numMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    setTicket(lastNum);
+    flashMsg('numMsg', 'Đã đưa dãy Thần số học vào ô chọn. Bấm “Thêm dãy vào vé” để lưu.', true);
+  });
+  $('btnNumAdd').addEventListener('click', () => {
+    if (!lastNum) return;
+    if (busy) { flashMsg('numMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    if (addTicketNum(lastNum)) flashMsg('numMsg', 'Đã thêm dãy Thần số học.', true);
+  });
+
+  // ---------- Cosmic Constants ----------
+  const COSMIC_CONSTANTS = {
+    pi: '31415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679',
+    e: '27182818284590452353602874713526624977572470936999595749669676277240766303535475945713821785251664274',
+    phi: '16180339887498948482045868343656381177203091798057628621354486227052604628189024497072072041893911374',
+    c: '299792458',
+    h: '662607015',
+    G: '667430',
+    sqrt2: '14142135623730950488016887242096980785696718753769480731766797379907324784621070388503875343276415727',
+    sqrt3: '17320508075688772935274463415058723669428052538103806280558069794519330169088000370811461867572485756'
+  };
+  function cosmicDigits(constant) {
+    const key = constant || 'pi';
+    const digits = COSMIC_CONSTANTS[key] || COSMIC_CONSTANTS.pi;
+    let result = digits;
+    while (result.length < 200) result += digits;
+    return result;
+  }
+  function generateCosmic(seed, constant) {
+    const k = 6;
+    const state0 = prngSeedValue(seed);
+    const digits = cosmicDigits(constant);
+    let rngState = state0;
+    const rng = () => { rngState = xorshiftNext(rngState); return rngState / 0x100000000; };
+    const used = new Set();
+    const out = [];
+    const offset = state0 % digits.length;
+    let i = offset;
+    let safety = 0;
+    while (out.length < k && safety < 2000) {
+      safety++;
+      const twoDigit = Number(digits[i % digits.length] + digits[(i + 1) % digits.length]);
+      const num = twoDigit % 10;
+      if (!used.has(num)) { used.add(num); out.push(String(num)); }
+      i += 2;
+    }
+    if (out.length < k) {
+      const rest = allDigits().filter(n => !used.has(n));
+      for (let j = rest.length - 1; j > 0; j--) {
+        const r = Math.floor(rng() * (j + 1));
+        [rest[j], rest[r]] = [rest[r], rest[j]];
+      }
+      for (const n of rest) { out.push(String(n)); if (out.length >= k) break; }
+    }
+    return { ticket: (out.map(function(x){var s=String(x); return /^\d$/.test(s)?s:'0';}).join('')+'000000').slice(0,6), seed: state0, constant: constant || 'pi' };
+  }
+
+  $('btnCosmicGen').addEventListener('click', () => {
+    const seed = prngSeedValue($('cosmicSeed').value);
+    const constant = $('cosmicConstant').value;
+    const res = generateCosmic(seed, constant);
+    lastCosmic = res.ticket;
+    const chips = lastCosmic.split('').map(d => `<span class="sc">${d}</span>`).join('');
+    const constName = { pi:'π', e:'e', phi:'φ', c:'c', h:'h', G:'G', sqrt2:'√2', sqrt3:'√3' }[res.constant] || res.constant;
+    const why = 'Sinh deterministically từ seed <b>' + res.seed + '</b> bằng hằng số <b>' + constName + '</b>. Cùng seed + hằng số ⇒ tái lập cùng dãy.';
+    $('cosmicOut').innerHTML = `<div class="sugchips">${chips}</div><div class="why">${why}</div>`;
+    $('btnCosmicApply').disabled = false;
+    $('btnCosmicAdd').disabled = false;
+    flashMsg('cosmicMsg', 'Đã sinh dãy ' + lastCosmic.length + ' chữ số.', true);
+  });
+  $('btnCosmicApply').addEventListener('click', () => {
+    if (!lastCosmic) return;
+    if (busy) { flashMsg('cosmicMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    setTicket(lastCosmic);
+    flashMsg('cosmicMsg', 'Đã đưa dãy Hằng số vũ trụ vào ô chọn. Bấm “Thêm dãy vào vé” để lưu.', true);
+  });
+  $('btnCosmicAdd').addEventListener('click', () => {
+    if (!lastCosmic) return;
+    if (busy) { flashMsg('cosmicMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    if (addTicketNum(lastCosmic)) flashMsg('cosmicMsg', 'Đã thêm dãy Hằng số vũ trụ.', true);
+  });
+
+  // ---------- Fractal (Mandelbrot / Julia) ----------
+  const FRACTAL_MAX_ITER = 100;
+  function mandelbrotEscape(cx, cy, maxIter) {
+    let zx = 0, zy = 0;
+    let iter = 0;
+    while (zx * zx + zy * zy <= 4 && iter < maxIter) {
+      const zxNew = zx * zx - zy * zy + cx;
+      zy = 2 * zx * zy + cy;
+      zx = zxNew;
+      iter++;
+    }
+    return iter;
+  }
+  function juliaEscape(zx, zy, cx, cy, maxIter) {
+    let iter = 0;
+    while (zx * zx + zy * zy <= 4 && iter < maxIter) {
+      const zxNew = zx * zx - zy * zy + cx;
+      zy = 2 * zx * zy + cy;
+      zx = zxNew;
+      iter++;
+    }
+    return iter;
+  }
+  function generateFractal(seed, type) {
+    const k = 6;
+    const state0 = prngSeedValue(seed);
+    const c_re = (state0 % 1000) / 1000 - 0.5;
+    const c_im = ((state0 * 7) % 1000) / 1000 - 0.5;
+    const GRID = 10;
+    const escapePoints = [];
+    for (let idx = 0; idx < GRID; idx++) {
+      const x = -2 + (idx / (GRID - 1)) * 3;
+      const y = -1.5 + (idx / (GRID - 1)) * 3;
+      let escapeTime;
+      if (type === 'julia') escapeTime = juliaEscape(x, y, c_re, c_im, FRACTAL_MAX_ITER);
+      else escapeTime = mandelbrotEscape(x, y, FRACTAL_MAX_ITER);
+      if (escapeTime < FRACTAL_MAX_ITER) escapePoints.push(idx);
+    }
+    let rngState = state0;
+    const rng = () => { rngState = xorshiftNext(rngState); return rngState / 0x100000000; };
+    const used = new Set();
+    const out = [];
+    const shuffled = [...escapePoints];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    for (const n of shuffled) {
+      if (!used.has(n)) { used.add(n); out.push(String(n)); if (out.length >= k) break; }
+    }
+    if (out.length < k) {
+      const rest = allDigits().filter(n => !used.has(n));
+      for (let j = rest.length - 1; j > 0; j--) {
+        const r = Math.floor(rng() * (j + 1));
+        [rest[j], rest[r]] = [rest[r], rest[j]];
+      }
+      for (const n of rest) { out.push(String(n)); if (out.length >= k) break; }
+    }
+    return { ticket: (out.map(function(x){var s=String(x); return /^\d$/.test(s)?s:'0';}).join('')+'000000').slice(0,6), seed: state0, type, escapeCount: escapePoints.length };
+  }
+
+  $('btnFractalGen').addEventListener('click', () => {
+    const seed = prngSeedValue($('fractalSeed').value);
+    const type = $('fractalType').value;
+    const res = generateFractal(seed, type);
+    lastFractal = res.ticket;
+    const chips = lastFractal.split('').map(d => `<span class="sc">${d}</span>`).join('');
+    const typeName = res.type === 'julia' ? 'Julia' : 'Mandelbrot';
+    const why = 'Sinh deterministically từ seed <b>' + res.seed + '</b> bằng Fractal <b>' + typeName + '</b> (' + res.escapeCount + ' điểm escape, lấy ' + lastFractal.length + ' chữ số). Cùng seed + loại ⇒ tái lập cùng dãy.';
+    $('fractalOut').innerHTML = `<div class="sugchips">${chips}</div><div class="why">${why}</div>`;
+    $('btnFractalApply').disabled = false;
+    $('btnFractalAdd').disabled = false;
+    flashMsg('fractalMsg', 'Đã sinh dãy ' + lastFractal.length + ' chữ số.', true);
+  });
+  $('btnFractalApply').addEventListener('click', () => {
+    if (!lastFractal) return;
+    if (busy) { flashMsg('fractalMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    setTicket(lastFractal);
+    flashMsg('fractalMsg', 'Đã đưa dãy Fractal vào ô chọn. Bấm “Thêm dãy vào vé” để lưu.', true);
+  });
+  $('btnFractalAdd').addEventListener('click', () => {
+    if (!lastFractal) return;
+    if (busy) { flashMsg('fractalMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    if (addTicketNum(lastFractal)) flashMsg('fractalMsg', 'Đã thêm dãy Fractal.', true);
+  });
+
+  // ---------- I Ching / Bát quái ----------
+  const TRIGRAMS = [
+    { name: '☰ 乾', bits: [1,1,1] },
+    { name: '☷ 坤', bits: [0,0,0] },
+    { name: '☳ 震', bits: [1,0,0] },
+    { name: '☱ 兌', bits: [0,1,1] },
+    { name: '☴ 巽', bits: [0,1,0] },
+    { name: '☵ 坎', bits: [0,0,1] },
+    { name: '☶ 艮', bits: [1,1,0] },
+    { name: '☲ 離', bits: [1,0,1] }
+  ];
+  function ichingHexagram(state) {
+    let s = state;
+    let bits = 0;
+    for (let i = 0; i < 6; i++) {
+      s = xorshiftNext(s);
+      bits = (bits << 1) | (s & 1);
+    }
+    return { hexagram: bits, state: s };
+  }
+  function generateIching(seed) {
+    const k = 6;
+    const state0 = prngSeedValue(seed);
+    let state = state0;
+    const used = new Set();
+    const out = [];
+    let safety = 0;
+    while (out.length < k && safety < 2000) {
+      safety++;
+      const res = ichingHexagram(state);
+      state = res.state;
+      const hex = res.hexagram;
+      const num = hex % 10;
+      if (!used.has(num)) { used.add(num); out.push(String(num)); }
+    }
+    if (out.length < k) {
+      let rngState = state0;
+      const rng = () => { rngState = xorshiftNext(rngState); return rngState / 0x100000000; };
+      const rest = allDigits().filter(n => !used.has(n));
+      for (let j = rest.length - 1; j > 0; j--) {
+        const r = Math.floor(rng() * (j + 1));
+        [rest[j], rest[r]] = [rest[r], rest[j]];
+      }
+      for (const n of rest) { out.push(String(n)); if (out.length >= k) break; }
+    }
+    return { ticket: (out.map(function(x){var s=String(x); return /^\d$/.test(s)?s:'0';}).join('')+'000000').slice(0,6), seed: state0 };
+  }
+
+  $('btnIchingGen').addEventListener('click', () => {
+    const seed = prngSeedValue($('ichingSeed').value);
+    const res = generateIching(seed);
+    lastIching = res.ticket;
+    const chips = lastIching.split('').map(d => `<span class="sc">${d}</span>`).join('');
+    const why = 'Sinh deterministically từ seed <b>' + res.seed + '</b> bằng Kinh Dịch / Bát quái (' + lastIching.length + ' chữ số). Cùng seed ⇒ tái lập cùng dãy.';
+    $('ichingOut').innerHTML = `<div class="sugchips">${chips}</div><div class="why">${why}</div>`;
+    $('btnIchingApply').disabled = false;
+    $('btnIchingAdd').disabled = false;
+    flashMsg('ichingMsg', 'Đã sinh dãy ' + lastIching.length + ' chữ số.', true);
+  });
+  $('btnIchingApply').addEventListener('click', () => {
+    if (!lastIching) return;
+    if (busy) { flashMsg('ichingMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    setTicket(lastIching);
+    flashMsg('ichingMsg', 'Đã đưa dãy Kinh Dịch vào ô chọn. Bấm “Thêm dãy vào vé” để lưu.', true);
+  });
+  $('btnIchingAdd').addEventListener('click', () => {
+    if (!lastIching) return;
+    if (busy) { flashMsg('ichingMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    if (addTicketNum(lastIching)) flashMsg('ichingMsg', 'Đã thêm dãy Kinh Dịch.', true);
+  });
+
+  // ---------- Time Series ----------
+  function buildTimeSeriesDigits(digits, windowSize) {
+    const w = Math.max(1, Math.min(windowSize || 20, digits.length || 1));
+    const recent = digits.slice(-w);
+    const alpha = 2 / (w + 1);
+    const ema = new Array(10).fill(0);
+    const emaOlder = new Array(10).fill(0);
+    const half = Math.max(0, Math.floor(recent.length / 2));
+    const older = recent.slice(0, half);
+    const newer = recent.slice(half);
+    for (const n of newer) { ema[n] = alpha * 1 + (1 - alpha) * ema[n]; }
+    for (const d of digits) { } // keep
+    for (let n = 0; n < 10; n++) {
+      emaOlder[n] = 0;
+    }
+    // proper EMA over older subset
+    for (const n of older) { emaOlder[n] = alpha * 1 + (1 - alpha) * emaOlder[n]; }
+    const trend = new Array(10).fill(0);
+    const score = new Array(10).fill(0);
+    for (let n = 0; n < 10; n++) {
+      trend[n] = ema[n] - emaOlder[n];
+      score[n] = ema[n] + 0.5 * trend[n];
+    }
+    return { ema, trend, score, n: newer.length };
+  }
+  function generateTimeSeries(seed, windowSize) {
+    const k = 6;
+    const state0 = prngSeedValue(seed);
+    const digits = flattenDrawDigits(draws);
+    const hasData = digits && digits.length > 0;
+    let rngState = state0;
+    const rng = () => { rngState = xorshiftNext(rngState); return rngState / 0x100000000; };
+    const used = new Set();
+    const out = [];
+    if (hasData) {
+      const { score } = buildTimeSeriesDigits(digits, windowSize);
+      const ranked = [];
+      for (let n = 0; n < 10; n++) ranked.push({ n, score: score[n] });
+      ranked.sort((a, b) => b.score - a.score || a.n - b.n);
+      const topPool = ranked.slice(0, 10).map(r => r.n);
+      const shuffled = [...topPool];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      for (const n of shuffled) {
+        if (!used.has(n)) { used.add(n); out.push(String(n)); if (out.length >= k) break; }
+      }
+    }
+    if (out.length < k) {
+      const rest = allDigits().filter(n => !used.has(n));
+      for (let j = rest.length - 1; j > 0; j--) {
+        const r = Math.floor(rng() * (j + 1));
+        [rest[j], rest[r]] = [rest[r], rest[j]];
+      }
+      for (const n of rest) { out.push(String(n)); if (out.length >= k) break; }
+    }
+    return { ticket: (out.map(function(x){var s=String(x); return /^\d$/.test(s)?s:'0';}).join('')+'000000').slice(0,6), seed: state0, window: windowSize, hadData: hasData };
+  }
+
+  $('btnTsGen').addEventListener('click', () => {
+    const seed = prngSeedValue($('tsSeed').value);
+    const windowSize = Number($('tsWindow').value);
+    const res = generateTimeSeries(seed, windowSize);
+    lastTs = res.ticket;
+    const chips = lastTs.split('').map(d => `<span class="sc">${d}</span>`).join('');
+    const why = (res.hadData
+      ? 'Phân tích EMA + trend trên ' + draws.length + ' vé (cửa sổ ' + res.window + '). Seed <b>' + res.seed + '</b> ⇒ tái lập cùng dãy.'
+      : 'Chưa có vé nào được lưu ⇒ sinh ngẫu nhiên deterministic từ seed <b>' + res.seed + '</b>.');
+    $('tsOut').innerHTML = `<div class="sugchips">${chips}</div><div class="why">${why}</div>`;
+    $('btnTsApply').disabled = false;
+    $('btnTsAdd').disabled = false;
+    flashMsg('tsMsg', 'Đã sinh dãy ' + lastTs.length + ' chữ số.', true);
+  });
+  $('btnTsApply').addEventListener('click', () => {
+    if (!lastTs) return;
+    if (busy) { flashMsg('tsMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    setTicket(lastTs);
+    flashMsg('tsMsg', 'Đã đưa dãy Time Series vào ô chọn. Bấm “Thêm dãy vào vé” để lưu.', true);
+  });
+  $('btnTsAdd').addEventListener('click', () => {
+    if (!lastTs) return;
+    if (busy) { flashMsg('tsMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    if (addTicketNum(lastTs)) flashMsg('tsMsg', 'Đã thêm dãy Time Series.', true);
+  });
+
+  // ---------- Bayesian Inference ----------
+  function generateBayesian(seed) {
+    const k = 6;
+    const state0 = prngSeedValue(seed);
+    const digits = flattenDrawDigits(draws);
+    const hasData = digits && digits.length > 0;
+    const posterior = new Array(10).fill(1 / 10);
+    if (hasData) {
+      const freq = new Array(10).fill(0);
+      let total = 0;
+      for (const n of digits) { if (n >= 0 && n <= 9) { freq[n]++; total++; } }
+      if (total > 0) {
+        let sum = 0;
+        for (let n = 0; n < 10; n++) {
+          posterior[n] = (1 / 10) * (freq[n] / total + 1e-6);
+          sum += posterior[n];
+        }
+        for (let n = 0; n < 10; n++) posterior[n] /= sum;
+      }
+    }
+    let rngState = state0;
+    const rng = () => { rngState = xorshiftNext(rngState); return rngState / 0x100000000; };
+    const used = new Set();
+    const out = [];
+    let safety = 0;
+    while (out.length < k && safety < 2000) {
+      safety++;
+      const r = rng();
+      let acc = 0, chosen = null;
+      for (let n = 0; n < 10; n++) {
+        if (used.has(n)) continue;
+        acc += posterior[n];
+        if (r < acc) { chosen = n; break; }
+      }
+      if (chosen === null) { for (let n = 9; n >= 0; n--) if (!used.has(n)) { chosen = n; break; } }
+      if (chosen !== null && !used.has(chosen)) { used.add(chosen); out.push(String(chosen)); }
+    }
+    if (out.length < k) {
+      const rest = allDigits().filter(n => !used.has(n));
+      for (const n of rest) { out.push(String(n)); if (out.length >= k) break; }
+    }
+    return { ticket: (out.map(function(x){var s=String(x); return /^\d$/.test(s)?s:'0';}).join('')+'000000').slice(0,6), seed: state0, hadData: hasData };
+  }
+
+  $('btnBayesianGen').addEventListener('click', () => {
+    const seed = prngSeedValue($('bayesianSeed').value);
+    const res = generateBayesian(seed);
+    lastBayesian = res.ticket;
+    const chips = lastBayesian.split('').map(d => `<span class="sc">${d}</span>`).join('');
+    const why = (res.hadData
+      ? 'Posterior từ ' + draws.length + ' vé. Seed <b>' + res.seed + '</b> ⇒ tái lập cùng dãy.'
+      : 'Chưa có vé nào ⇒ sinh ngẫu nhiên deterministic từ seed <b>' + res.seed + '</b>.');
+    $('bayesianOut').innerHTML = `<div class="sugchips">${chips}</div><div class="why">${why}</div>`;
+    $('btnBayesianApply').disabled = false;
+    $('btnBayesianAdd').disabled = false;
+    flashMsg('bayesianMsg', 'Đã sinh dãy ' + lastBayesian.length + ' chữ số.', true);
+  });
+  $('btnBayesianApply').addEventListener('click', () => {
+    if (!lastBayesian) return;
+    if (busy) { flashMsg('bayesianMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    setTicket(lastBayesian);
+    flashMsg('bayesianMsg', 'Đã đưa dãy Bayesian vào ô chọn. Bấm “Thêm dãy vào vé” để lưu.', true);
+  });
+  $('btnBayesianAdd').addEventListener('click', () => {
+    if (!lastBayesian) return;
+    if (busy) { flashMsg('bayesianMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    if (addTicketNum(lastBayesian)) flashMsg('bayesianMsg', 'Đã thêm dãy Bayesian.', true);
+  });
+
+  // ---------- Clustering k-means ----------
+  function generateClustering(seed) {
+    const k = 6;
+    const state0 = prngSeedValue(seed);
+    const digits = flattenDrawDigits(draws);
+    const hasData = digits && digits.length > 0;
+    const freq = new Array(10).fill(0);
+    const gap = new Array(10).fill(0);
+    if (hasData) {
+      digits.forEach((n, i) => { if (n >= 0 && n <= 9) { freq[n]++; gap[n] = digits.length - 1 - i; } });
+    }
+    const K = 3;
+    const maxF = Math.max(...freq, 1);
+    const maxG = Math.max(...gap, 1);
+    const pts = [];
+    for (let n = 0; n < 10; n++) pts.push({ n, x: freq[n] / maxF, y: gap[n] / maxG });
+    let rngState = state0;
+    const rng = () => { rngState = xorshiftNext(rngState); return rngState / 0x100000000; };
+    const centroids = [];
+    for (let c = 0; c < K; c++) centroids.push({ x: rng(), y: rng() });
+    const labels = new Array(10).fill(0);
+    for (let iter = 0; iter < 10; iter++) {
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        let best = 0, bestDist = Infinity;
+        for (let c = 0; c < K; c++) {
+          const dx = p.x - centroids[c].x, dy = p.y - centroids[c].y;
+          const dist = dx * dx + dy * dy;
+          if (dist < bestDist) { bestDist = dist; best = c; }
+        }
+        labels[p.n] = best;
+      }
+      for (let c = 0; c < K; c++) {
+        let sx = 0, sy = 0, cnt = 0;
+        for (let i = 0; i < pts.length; i++) {
+          if (labels[pts[i].n] === c) { sx += pts[i].x; sy += pts[i].y; cnt++; }
+        }
+        if (cnt > 0) { centroids[c].x = sx / cnt; centroids[c].y = sy / cnt; }
+      }
+    }
+    let hotCluster = 0, bestScore = -Infinity;
+    for (let c = 0; c < K; c++) {
+      const sc = centroids[c].x - centroids[c].y;
+      if (sc > bestScore) { bestScore = sc; hotCluster = c; }
+    }
+    const candidates = [];
+    for (let n = 0; n < 10; n++) if (labels[n] === hotCluster) candidates.push(n);
+    const used = new Set();
+    const out = [];
+    const shuffled = [...candidates];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    for (const n of shuffled) {
+      if (!used.has(n)) { used.add(n); out.push(String(n)); if (out.length >= k) break; }
+    }
+    if (out.length < k) {
+      const rest = allDigits().filter(n => !used.has(n));
+      for (const n of rest) { out.push(String(n)); if (out.length >= k) break; }
+    }
+    return { ticket: (out.map(function(x){var s=String(x); return /^\d$/.test(s)?s:'0';}).join('')+'000000').slice(0,6), seed: state0, cluster: hotCluster, hadData: hasData };
+  }
+
+  $('btnClusteringGen').addEventListener('click', () => {
+    const seed = prngSeedValue($('clusteringSeed').value);
+    const res = generateClustering(seed);
+    lastClustering = res.ticket;
+    const chips = lastClustering.split('').map(d => `<span class="sc">${d}</span>`).join('');
+    const why = (res.hadData
+      ? 'Cluster nóng từ ' + draws.length + ' vé. Seed <b>' + res.seed + '</b> ⇒ tái lập cùng dãy.'
+      : 'Chưa có vé nào ⇒ sinh ngẫu nhiên deterministic từ seed <b>' + res.seed + '</b>.');
+    $('clusteringOut').innerHTML = `<div class="sugchips">${chips}</div><div class="why">${why}</div>`;
+    $('btnClusteringApply').disabled = false;
+    $('btnClusteringAdd').disabled = false;
+    flashMsg('clusteringMsg', 'Đã sinh dãy ' + lastClustering.length + ' chữ số.', true);
+  });
+  $('btnClusteringApply').addEventListener('click', () => {
+    if (!lastClustering) return;
+    if (busy) { flashMsg('clusteringMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    setTicket(lastClustering);
+    flashMsg('clusteringMsg', 'Đã đưa dãy Clustering vào ô chọn. Bấm “Thêm dãy vào vé” để lưu.', true);
+  });
+  $('btnClusteringAdd').addEventListener('click', () => {
+    if (!lastClustering) return;
+    if (busy) { flashMsg('clusteringMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    if (addTicketNum(lastClustering)) flashMsg('clusteringMsg', 'Đã thêm dãy Clustering.', true);
+  });
+
+  // ---------- Fourier Analysis ----------
+  function generateFourier(seed) {
+    const k = 6;
+    const state0 = prngSeedValue(seed);
+    const digits = flattenDrawDigits(draws);
+    const hasData = digits && digits.length > 0;
+    const magnitude = new Array(10).fill(0);
+    if (hasData) {
+      for (let n = 0; n < 10; n++) {
+        const series = digits.map(d => d === n ? 1 : 0);
+        const N = series.length;
+        if (N === 0) continue;
+        let maxMag = 0;
+        for (let freq = 1; freq < N; freq++) {
+          let re = 0, im = 0;
+          for (let t = 0; t < N; t++) {
+            const angle = (2 * Math.PI * freq * t) / N;
+            re += series[t] * Math.cos(angle);
+            im += series[t] * Math.sin(angle);
+          }
+          const mag = Math.sqrt(re * re + im * im);
+          if (mag > maxMag) maxMag = mag;
+        }
+        magnitude[n] = maxMag;
+      }
+    }
+    let rngState = state0;
+    const rng = () => { rngState = xorshiftNext(rngState); return rngState / 0x100000000; };
+    const used = new Set();
+    const out = [];
+    if (hasData) {
+      const ranked = [];
+      for (let n = 0; n < 10; n++) ranked.push({ n, mag: magnitude[n] });
+      ranked.sort((a, b) => b.mag - a.mag || a.n - b.n);
+      const topPool = ranked.slice(0, 10).map(r => r.n);
+      const shuffled = [...topPool];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      for (const n of shuffled) {
+        if (!used.has(n)) { used.add(n); out.push(String(n)); if (out.length >= k) break; }
+      }
+    }
+    if (out.length < k) {
+      const rest = allDigits().filter(n => !used.has(n));
+      for (const n of rest) { out.push(String(n)); if (out.length >= k) break; }
+    }
+    return { ticket: (out.map(function(x){var s=String(x); return /^\d$/.test(s)?s:'0';}).join('')+'000000').slice(0,6), seed: state0, hadData: hasData };
+  }
+
+  $('btnFourierGen').addEventListener('click', () => {
+    const seed = prngSeedValue($('fourierSeed').value);
+    const res = generateFourier(seed);
+    lastFourier = res.ticket;
+    const chips = lastFourier.split('').map(d => `<span class="sc">${d}</span>`).join('');
+    const why = (res.hadData
+      ? 'DFT trên ' + draws.length + ' vé. Seed <b>' + res.seed + '</b> ⇒ tái lập cùng dãy.'
+      : 'Chưa có vé nào ⇒ sinh ngẫu nhiên deterministic từ seed <b>' + res.seed + '</b>.');
+    $('fourierOut').innerHTML = `<div class="sugchips">${chips}</div><div class="why">${why}</div>`;
+    $('btnFourierApply').disabled = false;
+    $('btnFourierAdd').disabled = false;
+    flashMsg('fourierMsg', 'Đã sinh dãy ' + lastFourier.length + ' chữ số.', true);
+  });
+  $('btnFourierApply').addEventListener('click', () => {
+    if (!lastFourier) return;
+    if (busy) { flashMsg('fourierMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    setTicket(lastFourier);
+    flashMsg('fourierMsg', 'Đã đưa dãy Fourier vào ô chọn. Bấm “Thêm dãy vào vé” để lưu.', true);
+  });
+  $('btnFourierAdd').addEventListener('click', () => {
+    if (!lastFourier) return;
+    if (busy) { flashMsg('fourierMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    if (addTicketNum(lastFourier)) flashMsg('fourierMsg', 'Đã thêm dãy Fourier.', true);
+  });
+
+  // ---------- Genetic Algorithm ----------
+  function generateGenetic(seed) {
+    const k = 6;
+    const state0 = prngSeedValue(seed);
+    const POP = 20, GENS = 50, MUT_RATE = 0.1;
+    let rngState = state0;
+    const rng = () => { rngState = xorshiftNext(rngState); return rngState / 0x100000000; };
+    const targetSum = k * 4.5;
+    function fitness(chrom) {
+      const evens = chrom.filter(n => n % 2 === 0).length;
+      const highs = chrom.filter(n => n > 4).length;
+      const sum = chrom.reduce((a, b) => a + b, 0);
+      let score = 0;
+      score -= Math.abs(evens - k / 2) * 2;
+      score -= Math.abs(highs - k / 2) * 2;
+      score -= Math.abs(sum - targetSum) / 10;
+      const uniq = new Set(chrom).size;
+      score += uniq === k ? 5 : 0;
+      return score;
+    }
+    const population = [];
+    for (let p = 0; p < POP; p++) {
+      const chrom = [];
+      for (let i = 0; i < k; i++) chrom.push(Math.floor(rng() * 10));
+      population.push(chrom);
+    }
+    for (let g = 0; g < GENS; g++) {
+      const scored = population.map(chrom => ({ chrom, fit: fitness(chrom) }));
+      scored.sort((a, b) => b.fit - a.fit);
+      const newPop = [];
+      for (let i = 0; i < POP; i++) {
+        if (!scored.length) break;
+        const idxA = Math.min(Math.floor(rng() * scored.length), scored.length - 1);
+        const idxB = Math.min(Math.floor(rng() * scored.length), scored.length - 1);
+        const a = scored[idxA] || scored[0];
+        const b = scored[idxB] || scored[0];
+        newPop.push(a.fit > b.fit ? [...a.chrom] : [...b.chrom]);
+      }
+      for (let i = 0; i < POP - 1; i += 2) {
+        if (rng() < 0.7 && newPop[i] && newPop[i + 1]) {
+          const point = 1 + Math.floor(rng() * (k - 1));
+          const tmp = newPop[i].slice(point);
+          newPop[i] = newPop[i].slice(0, point).concat(newPop[i + 1].slice(point));
+          newPop[i + 1] = newPop[i + 1].slice(0, point).concat(tmp);
+        }
+      }
+      for (let i = 0; i < POP; i++) {
+        if (rng() < MUT_RATE) {
+          const idx = Math.floor(rng() * k);
+          newPop[i][idx] = Math.floor(rng() * 10);
+        }
+      }
+      for (let i = 0; i < POP; i++) population[i] = newPop[i];
+    }
+    const best = population.reduce((best, chrom) => fitness(chrom) > fitness(best) ? chrom : best, population[0]);
+    const out = [...new Set(best)].slice(0, k);
+    if (out.length < k) {
+      const rest = allDigits().filter(n => !out.includes(n));
+      for (const n of rest) { out.push(n); if (out.length >= k) break; }
+    }
+    return { ticket: (out.map(function(x){var s=String(x); return /^\d$/.test(s)?s:'0';}).join('')+'000000').slice(0,6), seed: state0, generations: GENS };
+  }
+
+  $('btnGeneticGen').addEventListener('click', () => {
+    const seed = prngSeedValue($('geneticSeed').value);
+    const res = generateGenetic(seed);
+    lastGenetic = res.ticket;
+    const chips = lastGenetic.split('').map(d => `<span class="sc">${d}</span>`).join('');
+    const why = 'Tối ưu ' + res.generations + ' thế hệ. Seed <b>' + res.seed + '</b> ⇒ tái lập cùng dãy.';
+    $('geneticOut').innerHTML = `<div class="sugchips">${chips}</div><div class="why">${why}</div>`;
+    $('btnGeneticApply').disabled = false;
+    $('btnGeneticAdd').disabled = false;
+    flashMsg('geneticMsg', 'Đã sinh dãy ' + lastGenetic.length + ' chữ số.', true);
+  });
+  $('btnGeneticApply').addEventListener('click', () => {
+    if (!lastGenetic) return;
+    if (busy) { flashMsg('geneticMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    setTicket(lastGenetic);
+    flashMsg('geneticMsg', 'Đã đưa dãy Genetic vào ô chọn. Bấm “Thêm dãy vào vé” để lưu.', true);
+  });
+  $('btnGeneticAdd').addEventListener('click', () => {
+    if (!lastGenetic) return;
+    if (busy) { flashMsg('geneticMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    if (addTicketNum(lastGenetic)) flashMsg('geneticMsg', 'Đã thêm dãy Genetic.', true);
+  });
+
+  // ---------- Western Zodiac ----------
+  const ZODIAC_SIGNS = [
+    { name: '♈ Bạch Dương', element: 'Fire' },
+    { name: '♉ Kim Ngưu', element: 'Earth' },
+    { name: '♊ Song Tử', element: 'Air' },
+    { name: '♋ Cự Giải', element: 'Water' },
+    { name: '♌ Sư Tử', element: 'Fire' },
+    { name: '♍ Xử Nữ', element: 'Earth' },
+    { name: '♎ Thiên Bình', element: 'Air' },
+    { name: '♏ Bọ Cạp', element: 'Water' },
+    { name: '♐ Nhân Mã', element: 'Fire' },
+    { name: '♑ Ma Kết', element: 'Earth' },
+    { name: '♒ Bảo Bình', element: 'Air' },
+    { name: '♓ Song Ngư', element: 'Water' }
+  ];
+  function generateZodiac(seed) {
+    const k = 6;
+    const state0 = prngSeedValue(seed);
+    let rngState = state0;
+    const rng = () => { rngState = xorshiftNext(rngState); return rngState / 0x100000000; };
+    const signIdx = state0 % 12;
+    const candidates = [];
+    for (let i = 0; i < 12; i++) {
+      const base = (i * 7) % 10;
+      for (let j = 0; j < 7; j++) {
+        const n = ((base + j * 11 + i * 3) % 10);
+        if (!candidates.includes(n)) candidates.push(n);
+      }
+    }
+    const used = new Set();
+    const out = [];
+    const shuffled = [...candidates];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    for (const n of shuffled) {
+      if (!used.has(n)) { used.add(n); out.push(String(n)); if (out.length >= k) break; }
+    }
+    if (out.length < k) {
+      const rest = allDigits().filter(n => !used.has(n));
+      for (const n of rest) { out.push(String(n)); if (out.length >= k) break; }
+    }
+    return { ticket: (out.map(function(x){var s=String(x); return /^\d$/.test(s)?s:'0';}).join('')+'000000').slice(0,6), seed: state0, sign: ZODIAC_SIGNS[signIdx].name };
+  }
+
+  $('btnZodiacGen').addEventListener('click', () => {
+    const seed = prngSeedValue($('zodiacSeed').value);
+    const res = generateZodiac(seed);
+    lastZodiac = res.ticket;
+    const chips = lastZodiac.split('').map(d => `<span class="sc">${d}</span>`).join('');
+    const why = 'Cung: <b>' + res.sign + '</b>. Seed <b>' + res.seed + '</b> ⇒ tái lập cùng dãy.';
+    $('zodiacOut').innerHTML = `<div class="sugchips">${chips}</div><div class="why">${why}</div>`;
+    $('btnZodiacApply').disabled = false;
+    $('btnZodiacAdd').disabled = false;
+    flashMsg('zodiacMsg', 'Đã sinh dãy ' + lastZodiac.length + ' chữ số.', true);
+  });
+  $('btnZodiacApply').addEventListener('click', () => {
+    if (!lastZodiac) return;
+    if (busy) { flashMsg('zodiacMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    setTicket(lastZodiac);
+    flashMsg('zodiacMsg', 'Đã đưa dãy Zodiac vào ô chọn. Bấm “Thêm dãy vào vé” để lưu.', true);
+  });
+  $('btnZodiacAdd').addEventListener('click', () => {
+    if (!lastZodiac) return;
+    if (busy) { flashMsg('zodiacMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    if (addTicketNum(lastZodiac)) flashMsg('zodiacMsg', 'Đã thêm dãy Zodiac.', true);
+  });
+
+  // ---------- Tarot ----------
+  const TAROT_CARDS = [
+    '0. The Fool', '1. The Magician', '2. The High Priestess', '3. The Empress',
+    '4. The Emperor', '5. The Hierophant', '6. The Lovers', '7. The Chariot',
+    '8. Strength', '9. The Hermit', '10. Wheel of Fortune', '11. Justice',
+    '12. The Hanged Man', '13. Death', '14. Temperance', '15. The Devil',
+    '16. The Tower', '17. The Star', '18. The Moon', '19. The Sun',
+    '20. Judgement', '21. The World'
+  ];
+  function generateTarot(seed) {
+    const k = 6;
+    const state0 = prngSeedValue(seed);
+    let rngState = state0;
+    const rng = () => { rngState = xorshiftNext(rngState); return rngState / 0x100000000; };
+    const cards = [];
+    for (let i = 0; i < TAROT_CARDS.length; i++) {
+      cards.push((i * 4 + 7) % 10);
+    }
+    const used = new Set();
+    const out = [];
+    const shuffled = [...cards];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    for (const n of shuffled) {
+      if (!used.has(n)) { used.add(n); out.push(String(n)); if (out.length >= k) break; }
+    }
+    if (out.length < k) {
+      const rest = allDigits().filter(n => !used.has(n));
+      for (const n of rest) { out.push(String(n)); if (out.length >= k) break; }
+    }
+    return { ticket: (out.map(function(x){var s=String(x); return /^\d$/.test(s)?s:'0';}).join('')+'000000').slice(0,6), seed: state0 };
+  }
+
+  $('btnTarotGen').addEventListener('click', () => {
+    const seed = prngSeedValue($('tarotSeed').value);
+    const res = generateTarot(seed);
+    lastTarot = res.ticket;
+    const chips = lastTarot.split('').map(d => `<span class="sc">${d}</span>`).join('');
+    const why = 'Seed <b>' + res.seed + '</b> ⇒ tái lập cùng dãy.';
+    $('tarotOut').innerHTML = `<div class="sugchips">${chips}</div><div class="why">${why}</div>`;
+    $('btnTarotApply').disabled = false;
+    $('btnTarotAdd').disabled = false;
+    flashMsg('tarotMsg', 'Đã sinh dãy ' + lastTarot.length + ' chữ số.', true);
+  });
+  $('btnTarotApply').addEventListener('click', () => {
+    if (!lastTarot) return;
+    if (busy) { flashMsg('tarotMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    setTicket(lastTarot);
+    flashMsg('tarotMsg', 'Đã đưa dãy Tarot vào ô chọn. Bấm “Thêm dãy vào vé” để lưu.', true);
+  });
+  $('btnTarotAdd').addEventListener('click', () => {
+    if (!lastTarot) return;
+    if (busy) { flashMsg('tarotMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    if (addTicketNum(lastTarot)) flashMsg('tarotMsg', 'Đã thêm dãy Tarot.', true);
+  });
+
+  // ---------- Runes ----------
+  const RUNES = [
+    'ᚠ Fehu','ᚢ Uruz','ᚦ Thurisaz','ᚨ Ansuz','ᚱ Raido','ᚲ Kenaz','ᚷ Gebo','ᚹ Wunjo',
+    'ᚺ Hagalaz','ᚲ Naudiz','ᛃ Jera','ᛇ Eihwaz','ᛈ Perthro','ᛉ Algiz','ᛊ Sowilo','ᛏ Tiwaz',
+    'ᛒ Berkano','ᛖ Ehwaz','ᛗ Mannaz','ᛚ Laguz','ᛝ Ingwaz','ᛟ Othala','ᛞ Dagaz'
+  ];
+  function generateRunes(seed) {
+    const k = 6;
+    const state0 = prngSeedValue(seed);
+    let rngState = state0;
+    const rng = () => { rngState = xorshiftNext(rngState); return rngState / 0x100000000; };
+    const values = [];
+    for (let i = 0; i < RUNES.length; i++) values.push((i * 3 + 5) % 10);
+    const used = new Set();
+    const out = [];
+    const shuffled = [...values];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    for (const n of shuffled) {
+      if (!used.has(n)) { used.add(n); out.push(String(n)); if (out.length >= k) break; }
+    }
+    if (out.length < k) {
+      const rest = allDigits().filter(n => !used.has(n));
+      for (const n of rest) { out.push(String(n)); if (out.length >= k) break; }
+    }
+    return { ticket: (out.map(function(x){var s=String(x); return /^\d$/.test(s)?s:'0';}).join('')+'000000').slice(0,6), seed: state0 };
+  }
+
+  $('btnRunesGen').addEventListener('click', () => {
+    const seed = prngSeedValue($('runesSeed').value);
+    const res = generateRunes(seed);
+    lastRunes = res.ticket;
+    const chips = lastRunes.split('').map(d => `<span class="sc">${d}</span>`).join('');
+    const why = 'Seed <b>' + res.seed + '</b> ⇒ tái lập cùng dãy.';
+    $('runesOut').innerHTML = `<div class="sugchips">${chips}</div><div class="why">${why}</div>`;
+    $('btnRunesApply').disabled = false;
+    $('btnRunesAdd').disabled = false;
+    flashMsg('runesMsg', 'Đã sinh dãy ' + lastRunes.length + ' chữ số.', true);
+  });
+  $('btnRunesApply').addEventListener('click', () => {
+    if (!lastRunes) return;
+    if (busy) { flashMsg('runesMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    setTicket(lastRunes);
+    flashMsg('runesMsg', 'Đã đưa dãy Runes vào ô chọn. Bấm “Thêm dãy vào vé” để lưu.', true);
+  });
+  $('btnRunesAdd').addEventListener('click', () => {
+    if (!lastRunes) return;
+    if (busy) { flashMsg('runesMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    if (addTicketNum(lastRunes)) flashMsg('runesMsg', 'Đã thêm dãy Runes.', true);
+  });
+
+  // ---------- Oracle ----------
+  const ORACLE_CARDS = [];
+  for (let i = 0; i < 44; i++) ORACLE_CARDS.push((i * 7 + 1) % 10);
+  function generateOracle(seed) {
+    const k = 6;
+    const state0 = prngSeedValue(seed);
+    let rngState = state0;
+    const rng = () => { rngState = xorshiftNext(rngState); return rngState / 0x100000000; };
+    const used = new Set();
+    const out = [];
+    const shuffled = [...ORACLE_CARDS];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    for (const n of shuffled) {
+      if (!used.has(n)) { used.add(n); out.push(String(n)); if (out.length >= k) break; }
+    }
+    if (out.length < k) {
+      const rest = allDigits().filter(n => !used.has(n));
+      for (const n of rest) { out.push(String(n)); if (out.length >= k) break; }
+    }
+    return { ticket: (out.map(function(x){var s=String(x); return /^\d$/.test(s)?s:'0';}).join('')+'000000').slice(0,6), seed: state0 };
+  }
+
+  $('btnOracleGen').addEventListener('click', () => {
+    const seed = prngSeedValue($('oracleSeed').value);
+    const res = generateOracle(seed);
+    lastOracle = res.ticket;
+    const chips = lastOracle.split('').map(d => `<span class="sc">${d}</span>`).join('');
+    const why = 'Seed <b>' + res.seed + '</b> ⇒ tái lập cùng dãy.';
+    $('oracleOut').innerHTML = `<div class="sugchips">${chips}</div><div class="why">${why}</div>`;
+    $('btnOracleApply').disabled = false;
+    $('btnOracleAdd').disabled = false;
+    flashMsg('oracleMsg', 'Đã sinh dãy ' + lastOracle.length + ' chữ số.', true);
+  });
+  $('btnOracleApply').addEventListener('click', () => {
+    if (!lastOracle) return;
+    if (busy) { flashMsg('oracleMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    setTicket(lastOracle);
+    flashMsg('oracleMsg', 'Đã đưa dãy Oracle vào ô chọn. Bấm “Thêm dãy vào vé” để lưu.', true);
+  });
+  $('btnOracleAdd').addEventListener('click', () => {
+    if (!lastOracle) return;
+    if (busy) { flashMsg('oracleMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    if (addTicketNum(lastOracle)) flashMsg('oracleMsg', 'Đã thêm dãy Oracle.', true);
+  });
+
+  // ---------- Kabbalah / Gematria ----------
+  function generateKabbalah(seed) {
+    const k = 6;
+    const state0 = prngSeedValue(seed);
+    let rngState = state0;
+    const rng = () => { rngState = xorshiftNext(rngState); return rngState / 0x100000000; };
+    const values = [];
+    for (let i = 0; i < 26; i++) values.push(((i + 1) % 9) || 9);
+    const used = new Set();
+    const out = [];
+    const shuffled = [...values];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    for (const n of shuffled) {
+      const d = n % 10;
+      if (!used.has(d)) { used.add(d); out.push(String(d)); if (out.length >= k) break; }
+    }
+    if (out.length < k) {
+      const rest = allDigits().filter(n => !used.has(n));
+      for (const n of rest) { out.push(String(n)); if (out.length >= k) break; }
+    }
+    return { ticket: (out.map(function(x){var s=String(x); return /^\d$/.test(s)?s:'0';}).join('')+'000000').slice(0,6), seed: state0 };
+  }
+
+  $('btnKabbalahGen').addEventListener('click', () => {
+    const seed = prngSeedValue($('kabbalahSeed').value);
+    const res = generateKabbalah(seed);
+    lastKabbalah = res.ticket;
+    const chips = lastKabbalah.split('').map(d => `<span class="sc">${d}</span>`).join('');
+    const why = 'Seed <b>' + res.seed + '</b> ⇒ tái lập cùng dãy.';
+    $('kabbalahOut').innerHTML = `<div class="sugchips">${chips}</div><div class="why">${why}</div>`;
+    $('btnKabbalahApply').disabled = false;
+    $('btnKabbalahAdd').disabled = false;
+    flashMsg('kabbalahMsg', 'Đã sinh dãy ' + lastKabbalah.length + ' chữ số.', true);
+  });
+  $('btnKabbalahApply').addEventListener('click', () => {
+    if (!lastKabbalah) return;
+    if (busy) { flashMsg('kabbalahMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    setTicket(lastKabbalah);
+    flashMsg('kabbalahMsg', 'Đã đưa dãy Kabbalah vào ô chọn. Bấm “Thêm dãy vào vé” để lưu.', true);
+  });
+  $('btnKabbalahAdd').addEventListener('click', () => {
+    if (!lastKabbalah) return;
+    if (busy) { flashMsg('kabbalahMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    if (addTicketNum(lastKabbalah)) flashMsg('kabbalahMsg', 'Đã thêm dãy Kabbalah.', true);
+  });
+
+  // ---------- Sacred Geometry ----------
+  function generateSacred(seed) {
+    const k = 6;
+    const state0 = prngSeedValue(seed);
+    let rngState = state0;
+    const rng = () => { rngState = xorshiftNext(rngState); return rngState / 0x100000000; };
+    const phi = (1 + Math.sqrt(5)) / 2;
+    const values = [];
+    for (let i = 0; i < 10; i++) values.push(Math.floor((i * phi * 7) % 10));
+    const used = new Set();
+    const out = [];
+    const shuffled = [...values];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    for (const n of shuffled) {
+      if (!used.has(n)) { used.add(n); out.push(String(n)); if (out.length >= k) break; }
+    }
+    if (out.length < k) {
+      const rest = allDigits().filter(n => !used.has(n));
+      for (const n of rest) { out.push(String(n)); if (out.length >= k) break; }
+    }
+    return { ticket: (out.map(function(x){var s=String(x); return /^\d$/.test(s)?s:'0';}).join('')+'000000').slice(0,6), seed: state0 };
+  }
+
+  $('btnSacredGen').addEventListener('click', () => {
+    const seed = prngSeedValue($('sacredSeed').value);
+    const res = generateSacred(seed);
+    lastSacred = res.ticket;
+    const chips = lastSacred.split('').map(d => `<span class="sc">${d}</span>`).join('');
+    const why = 'Seed <b>' + res.seed + '</b> ⇒ tái lập cùng dãy.';
+    $('sacredOut').innerHTML = `<div class="sugchips">${chips}</div><div class="why">${why}</div>`;
+    $('btnSacredApply').disabled = false;
+    $('btnSacredAdd').disabled = false;
+    flashMsg('sacredMsg', 'Đã sinh dãy ' + lastSacred.length + ' chữ số.', true);
+  });
+  $('btnSacredApply').addEventListener('click', () => {
+    if (!lastSacred) return;
+    if (busy) { flashMsg('sacredMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    setTicket(lastSacred);
+    flashMsg('sacredMsg', 'Đã đưa dãy Sacred Geometry vào ô chọn. Bấm “Thêm dãy vào vé” để lưu.', true);
+  });
+  $('btnSacredAdd').addEventListener('click', () => {
+    if (!lastSacred) return;
+    if (busy) { flashMsg('sacredMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    if (addTicketNum(lastSacred)) flashMsg('sacredMsg', 'Đã thêm dãy Sacred Geometry.', true);
+  });
+
+  // ---------- Hermetic / Alchemy ----------
+  function generateHermetic(seed) {
+    const k = 6;
+    const state0 = prngSeedValue(seed);
+    let rngState = state0;
+    const rng = () => { rngState = xorshiftNext(rngState); return rngState / 0x100000000; };
+    const elements = [state0 % 10, ((state0 * 3) % 10), ((state0 * 7) % 10)];
+    const used = new Set();
+    const out = [];
+    const shuffled = [...elements];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    for (const n of shuffled) {
+      if (!used.has(n)) { used.add(n); out.push(String(n)); if (out.length >= k) break; }
+    }
+    if (out.length < k) {
+      const rest = allDigits().filter(n => !used.has(n));
+      for (const n of rest) { out.push(String(n)); if (out.length >= k) break; }
+    }
+    return { ticket: (out.map(function(x){var s=String(x); return /^\d$/.test(s)?s:'0';}).join('')+'000000').slice(0,6), seed: state0 };
+  }
+
+  $('btnHermeticGen').addEventListener('click', () => {
+    const seed = prngSeedValue($('hermeticSeed').value);
+    const res = generateHermetic(seed);
+    lastHermetic = res.ticket;
+    const chips = lastHermetic.split('').map(d => `<span class="sc">${d}</span>`).join('');
+    const why = 'Seed <b>' + res.seed + '</b> ⇒ tái lập cùng dãy.';
+    $('hermeticOut').innerHTML = `<div class="sugchips">${chips}</div><div class="why">${why}</div>`;
+    $('btnHermeticApply').disabled = false;
+    $('btnHermeticAdd').disabled = false;
+    flashMsg('hermeticMsg', 'Đã sinh dãy ' + lastHermetic.length + ' chữ số.', true);
+  });
+  $('btnHermeticApply').addEventListener('click', () => {
+    if (!lastHermetic) return;
+    if (busy) { flashMsg('hermeticMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    setTicket(lastHermetic);
+    flashMsg('hermeticMsg', 'Đã đưa dãy Hermetic vào ô chọn. Bấm “Thêm dãy vào vé” để lưu.', true);
+  });
+  $('btnHermeticAdd').addEventListener('click', () => {
+    if (!lastHermetic) return;
+    if (busy) { flashMsg('hermeticMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    if (addTicketNum(lastHermetic)) flashMsg('hermeticMsg', 'Đã thêm dãy Hermetic.', true);
+  });
+
+  // ---------- Astrological Houses ----------
+  function generateAstrohouses(seed) {
+    const k = 6;
+    const state0 = prngSeedValue(seed);
+    let rngState = state0;
+    const rng = () => { rngState = xorshiftNext(rngState); return rngState / 0x100000000; };
+    const values = [];
+    for (let i = 1; i <= 12; i++) values.push((i * 7) % 10);
+    const used = new Set();
+    const out = [];
+    const shuffled = [...values];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    for (const n of shuffled) {
+      if (!used.has(n)) { used.add(n); out.push(String(n)); if (out.length >= k) break; }
+    }
+    if (out.length < k) {
+      const rest = allDigits().filter(n => !used.has(n));
+      for (const n of rest) { out.push(String(n)); if (out.length >= k) break; }
+    }
+    return { ticket: (out.map(function(x){var s=String(x); return /^\d$/.test(s)?s:'0';}).join('')+'000000').slice(0,6), seed: state0 };
+  }
+
+  $('btnAstrohousesGen').addEventListener('click', () => {
+    const seed = prngSeedValue($('astrohousesSeed').value);
+    const res = generateAstrohouses(seed);
+    lastAstrohouses = res.ticket;
+    const chips = lastAstrohouses.split('').map(d => `<span class="sc">${d}</span>`).join('');
+    const why = 'Seed <b>' + res.seed + '</b> ⇒ tái lập cùng dãy.';
+    $('astrohousesOut').innerHTML = `<div class="sugchips">${chips}</div><div class="why">${why}</div>`;
+    $('btnAstrohousesApply').disabled = false;
+    $('btnAstrohousesAdd').disabled = false;
+    flashMsg('astrohousesMsg', 'Đã sinh dãy ' + lastAstrohouses.length + ' chữ số.', true);
+  });
+  $('btnAstrohousesApply').addEventListener('click', () => {
+    if (!lastAstrohouses) return;
+    if (busy) { flashMsg('astrohousesMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    setTicket(lastAstrohouses);
+    flashMsg('astrohousesMsg', 'Đã đưa dãy Astrological Houses vào ô chọn. Bấm “Thêm dãy vào vé” để lưu.', true);
+  });
+  $('btnAstrohousesAdd').addEventListener('click', () => {
+    if (!lastAstrohouses) return;
+    if (busy) { flashMsg('astrohousesMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    if (addTicketNum(lastAstrohouses)) flashMsg('astrohousesMsg', 'Đã thêm dãy Astrological Houses.', true);
+  });
+
+  // ---------- Chaos Theory ----------
+  function generateChaos(seed) {
+    const k = 6;
+    const state0 = prngSeedValue(seed);
+    let rngState = state0;
+    const rng = () => { rngState = xorshiftNext(rngState); return rngState / 0x100000000; };
+    const sigma = 10, rho = 28, beta = 8 / 3;
+    let x = 0.1 + (state0 % 100) / 1000, y = 0.1, z = 0.1;
+    const used = new Set();
+    const out = [];
+    for (let step = 0; step < 2000 && out.length < k; step++) {
+      const dx = sigma * (y - x);
+      const dy = x * (rho - z) - y;
+      const dz = x * y - beta * z;
+      x += dx * 0.01; y += dy * 0.01; z += dz * 0.01;
+      const n = Math.floor(Math.abs(x) * 1000) % 10;
+      if (!used.has(n)) { used.add(n); out.push(String(n)); }
+    }
+    if (out.length < k) {
+      const rest = allDigits().filter(n => !used.has(n));
+      for (const n of rest) { out.push(String(n)); if (out.length >= k) break; }
+    }
+    return { ticket: (out.map(function(x){var s=String(x); return /^\d$/.test(s)?s:'0';}).join('')+'000000').slice(0,6), seed: state0 };
+  }
+
+  $('btnChaosGen').addEventListener('click', () => {
+    const seed = prngSeedValue($('chaosSeed').value);
+    const res = generateChaos(seed);
+    lastChaos = res.ticket;
+    const chips = lastChaos.split('').map(d => `<span class="sc">${d}</span>`).join('');
+    const why = 'Seed <b>' + res.seed + '</b> ⇒ tái lập cùng dãy.';
+    $('chaosOut').innerHTML = `<div class="sugchips">${chips}</div><div class="why">${why}</div>`;
+    $('btnChaosApply').disabled = false;
+    $('btnChaosAdd').disabled = false;
+    flashMsg('chaosMsg', 'Đã sinh dãy ' + lastChaos.length + ' chữ số.', true);
+  });
+  $('btnChaosApply').addEventListener('click', () => {
+    if (!lastChaos) return;
+    if (busy) { flashMsg('chaosMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    setTicket(lastChaos);
+    flashMsg('chaosMsg', 'Đã đưa dãy Chaos Theory vào ô chọn. Bấm “Thêm dãy vào vé” để lưu.', true);
+  });
+  $('btnChaosAdd').addEventListener('click', () => {
+    if (!lastChaos) return;
+    if (busy) { flashMsg('chaosMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    if (addTicketNum(lastChaos)) flashMsg('chaosMsg', 'Đã thêm dãy Chaos Theory.', true);
+  });
+
+  // ---------- Alchemy 7 metals ----------
+  const METALS = ['Au','Ag','Fe','Pb','Cu','Sn','Hg'];
+  function generateAlchemy7(seed) {
+    const k = 6;
+    const state0 = prngSeedValue(seed);
+    let rngState = state0;
+    const rng = () => { rngState = xorshiftNext(rngState); return rngState / 0x100000000; };
+    const values = METALS.map((_, i) => ((state0 * (i + 3)) % 10));
+    const used = new Set();
+    const out = [];
+    const shuffled = [...values];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    for (const n of shuffled) {
+      if (!used.has(n)) { used.add(n); out.push(String(n)); if (out.length >= k) break; }
+    }
+    if (out.length < k) {
+      const rest = allDigits().filter(n => !used.has(n));
+      for (const n of rest) { out.push(String(n)); if (out.length >= k) break; }
+    }
+    return { ticket: (out.map(function(x){var s=String(x); return /^\d$/.test(s)?s:'0';}).join('')+'000000').slice(0,6), seed: state0 };
+  }
+
+  $('btnAlchemy7Gen').addEventListener('click', () => {
+    const seed = prngSeedValue($('alchemy7Seed').value);
+    const res = generateAlchemy7(seed);
+    lastAlchemy7 = res.ticket;
+    const chips = lastAlchemy7.split('').map(d => `<span class="sc">${d}</span>`).join('');
+    const why = 'Seed <b>' + res.seed + '</b> ⇒ tái lập cùng dãy.';
+    $('alchemy7Out').innerHTML = `<div class="sugchips">${chips}</div><div class="why">${why}</div>`;
+    $('btnAlchemy7Apply').disabled = false;
+    $('btnAlchemy7Add').disabled = false;
+    flashMsg('alchemy7Msg', 'Đã sinh dãy ' + lastAlchemy7.length + ' chữ số.', true);
+  });
+  $('btnAlchemy7Apply').addEventListener('click', () => {
+    if (!lastAlchemy7) return;
+    if (busy) { flashMsg('alchemy7Msg', 'Đang quay, chưa thể thao tác.', false); return; }
+    setTicket(lastAlchemy7);
+    flashMsg('alchemy7Msg', 'Đã đưa dãy Alchemy 7 vào ô chọn. Bấm “Thêm dãy vào vé” để lưu.', true);
+  });
+  $('btnAlchemy7Add').addEventListener('click', () => {
+    if (!lastAlchemy7) return;
+    if (busy) { flashMsg('alchemy7Msg', 'Đang quay, chưa thể thao tác.', false); return; }
+    if (addTicketNum(lastAlchemy7)) flashMsg('alchemy7Msg', 'Đã thêm dãy Alchemy 7.', true);
+  });
+
+  // ---------- Quantum RNG ----------
+  function generateQuantum(seed) {
+    const k = 6;
+    const state0 = prngSeedValue(seed);
+    let rngState = state0;
+    const rng = () => { rngState = xorshiftNext(rngState); return rngState / 0x100000000; };
+    const out = [];
+    for (let i = 0; i < k; i++) {
+      out.push(String(Math.floor(rng() * 10)));
+    }
+    return { ticket: (out.map(function(x){var s=String(x); return /^\d$/.test(s)?s:'0';}).join('')+'000000').slice(0,6), seed: state0 };
+  }
+
+  $('btnQuantumGen').addEventListener('click', () => {
+    const seed = prngSeedValue($('quantumSeed').value);
+    const res = generateQuantum(seed);
+    lastQuantum = res.ticket;
+    const chips = lastQuantum.split('').map(d => `<span class="sc">${d}</span>`).join('');
+    const why = 'Seed <b>' + res.seed + '</b> ⇒ tái lập cùng dãy.';
+    $('quantumOut').innerHTML = `<div class="sugchips">${chips}</div><div class="why">${why}</div>`;
+    $('btnQuantumApply').disabled = false;
+    $('btnQuantumAdd').disabled = false;
+    flashMsg('quantumMsg', 'Đã sinh dãy ' + lastQuantum.length + ' chữ số.', true);
+  });
+  $('btnQuantumApply').addEventListener('click', () => {
+    if (!lastQuantum) return;
+    if (busy) { flashMsg('quantumMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    setTicket(lastQuantum);
+    flashMsg('quantumMsg', 'Đã đưa dãy Quantum RNG vào ô chọn. Bấm “Thêm dãy vào vé” để lưu.', true);
+  });
+  $('btnQuantumAdd').addEventListener('click', () => {
+    if (!lastQuantum) return;
+    if (busy) { flashMsg('quantumMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    if (addTicketNum(lastQuantum)) flashMsg('quantumMsg', 'Đã thêm dãy Quantum RNG.', true);
+  });
+
+  // ---------- Blockchain hash-based ----------
+  async function sha256Hex(str) {
+    const enc = new TextEncoder();
+    const buf = await crypto.subtle.digest('SHA-256', enc.encode(str));
+    return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+  }
+  async function generateBlockchain(seed) {
+    const k = 6;
+    const state0 = prngSeedValue(seed);
+    const hash = await sha256Hex(String(state0));
+    const bytes = [];
+    for (let i = 0; i < hash.length; i += 2) bytes.push(parseInt(hash.substr(i, 2), 16));
+    const used = new Set();
+    const out = [];
+    for (let i = 0; i < bytes.length && out.length < k; i++) {
+      const n = bytes[i] % 10;
+      if (!used.has(n)) { used.add(n); out.push(String(n)); }
+    }
+    if (out.length < k) {
+      const rest = allDigits().filter(n => !used.has(n));
+      for (const n of rest) { out.push(String(n)); if (out.length >= k) break; }
+    }
+    return { ticket: (out.map(function(x){var s=String(x); return /^\d$/.test(s)?s:'0';}).join('')+'000000').slice(0,6), seed: state0 };
+  }
+
+  $('btnBlockchainGen').addEventListener('click', async () => {
+    const seed = prngSeedValue($('blockchainSeed').value);
+    const res = await generateBlockchain(seed);
+    lastBlockchain = res.ticket;
+    const chips = lastBlockchain.split('').map(d => `<span class="sc">${d}</span>`).join('');
+    const why = 'Seed <b>' + res.seed + '</b> ⇒ tái lập cùng dãy.';
+    $('blockchainOut').innerHTML = `<div class="sugchips">${chips}</div><div class="why">${why}</div>`;
+    $('btnBlockchainApply').disabled = false;
+    $('btnBlockchainAdd').disabled = false;
+    flashMsg('blockchainMsg', 'Đã sinh dãy ' + lastBlockchain.length + ' chữ số.', true);
+  });
+  $('btnBlockchainApply').addEventListener('click', () => {
+    if (!lastBlockchain) return;
+    if (busy) { flashMsg('blockchainMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    setTicket(lastBlockchain);
+    flashMsg('blockchainMsg', 'Đã đưa dãy Blockchain vào ô chọn. Bấm “Thêm dãy vào vé” để lưu.', true);
+  });
+  $('btnBlockchainAdd').addEventListener('click', () => {
+    if (!lastBlockchain) return;
+    if (busy) { flashMsg('blockchainMsg', 'Đang quay, chưa thể thao tác.', false); return; }
+    if (addTicketNum(lastBlockchain)) flashMsg('blockchainMsg', 'Đã thêm dãy Blockchain.', true);
+  });
 })();
 </script>
 </body>

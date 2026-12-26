@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Danh sách thuật toán sinh số đa đài</title>
+<style>
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background:#0b0e16; color:#e8eaf2; margin:0; padding:20px; }
+  .wrap { max-width:1100px; margin:0 auto; }
+  h1 { color:#ffd166; }
+  .panel { background:#141a2b; border:1px solid #2d3755; border-radius:12px; padding:16px; margin-bottom:14px; }
+  select, input, button { background:#1c243d; color:#e8eaf2; border:1px solid #2d3755; border-radius:8px; padding:6px 10px; font-size:.9rem; }
+  button { cursor:pointer; font-weight:700; }
+  .btn-primary { background:linear-gradient(135deg,#ffd166,#f59e0b); color:#111; border:none; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:10px 0; }
+  .out { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; margin-top:12px; }
+  @media (max-width:900px){ .out { grid-template-columns:1fr; } }
+  .card { background:#1c243d; border:1px solid #2d3755; border-radius:10px; padding:12px; }
+  .card h3 { color:#ffd166; font-size:.9rem; margin:0 0 8px; }
+  .nums { display:flex; flex-wrap:wrap; gap:4px; }
+  .n { min-width:24px; height:24px; border-radius:6px; background:#1d4ed8; color:#fff; font-weight:800; font-size:.75rem; display:grid; place-items:center; padding:0 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Danh sách thuật toán sinh số · Đa đài</h1>
+  <div class="panel">
+    <div class="row">
+      <label>Thuật toán
+        <select id="algo"></select>
+      </label>
+      <label>Hạt giống (seed)
+        <input type="number" id="seed" value="1" style="width:120px">
+      </label>
+      <button class="btn-primary" id="genBtn">Sinh số cho 6 đài</button>
+    </div>
+    <p style="color:#94a3b8;font-size:.85rem;margin:6px 0 0">Chọn thuật toán và nhấn sinh. Kết quả deterministically từ seed.</p>
+  </div>
+  <div class="out" id="out"></div>
+</div>
+<script>
+const ALGOS = [
+ 'Enneagram','LCG','Xorshift32','Markov','Cellular Automata','Neural Network','Numerology',
+ 'Cosmic Constants','Fractal','I Ching','Time Series','Bayesian','Clustering','Fourier',
+ 'Genetic Algorithm','Zodiac','Tarot','Runes','Oracle','Kabbalah','Sacred Geometry',
+ 'Hermetic','Astro Houses','Chaos','Alchemy7','Quantum','Blockchain'
+];
+const LOTTERIES = [
+ {name:'Keno', count:20, max:80, pad:2},
+ {name:'Lotto 5/35', count:5, max:35, pad:2},
+ {name:'Power 6/55', count:6, max:55, pad:2},
+ {name:'Mega 6/45', count:6, max:45, pad:2},
+ {name:'Max 3D', count:3, max:999, pad:3},
+ {name:'XSMN', count:2, max:99, pad:2}
+];
+function lcg(state){ return (state*1664525+1013904223)>>>0; }
+function seededNumbers(seed, count, max, pad){
+  let s = (seed>>>0)||1;
+  const set = new Set();
+  while(set.size < count){
+    s = lcg(s);
+    const v = (s % max) + 1;
+    set.add(String(v).padStart(pad,'0'));
+  }
+  return [...set];
+}
+function gen(){
+  const algo = document.getElementById('algo').value;
+  const seed = parseInt(document.getElementById('seed').value)||1;
+  // mix algo into seed
+  let h = seed;
+  for(let i=0;i<algo.length;i++) h = (h*31 + algo.charCodeAt(i))>>>0;
+  const out = document.getElementById('out');
+  out.innerHTML = LOTTERIES.map(L=>{
+    const nums = seededNumbers(h, L.count, L.max, L.pad);
+    return `<div class="card"><h3>${L.name}</h3><div class="nums">${nums.map(n=>`<span class="n">${n}</span>`).join('')}</div></div>`;
+  }).join('');
+}
+const algoSel = document.getElementById('algo');
+ALGOS.forEach(a=>{ const o=document.createElement('option'); o.value=a; o.textContent=a; algoSel.appendChild(o); });
+document.getElementById('genBtn').addEventListener('click', gen);
+gen();
+</script>
+</body>
+</html>

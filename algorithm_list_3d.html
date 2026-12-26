@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Danh sách thuật toán sinh số đa đài</title>
+<style>
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background:#0b0e16; color:#e8eaf2; margin:0; padding:20px; }
+  .wrap { max-width:1100px; margin:0 auto; }
+  h1 { color:#ffd166; }
+  .panel { background:#141a2b; border:1px solid #2d3755; border-radius:12px; padding:16px; margin-bottom:14px; }
+  select, input, button { background:#1c243d; color:#e8eaf2; border:1px solid #2d3755; border-radius:8px; padding:6px 10px; font-size:.9rem; }
+  button { cursor:pointer; font-weight:700; }
+  .btn-primary { background:linear-gradient(135deg,#ffd166,#f59e0b); color:#111; border:none; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:10px 0; }
+  .out { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; margin-top:12px; }
+  @media (max-width:900px){ .out { grid-template-columns:1fr; } }
+  .card { background:#1c243d; border:1px solid #2d3755; border-radius:10px; padding:12px; }
+  .card h3 { color:#ffd166; font-size:.9rem; margin:0 0 8px; }
+  .nums { display:flex; flex-wrap:wrap; gap:4px; }
+  .n { min-width:24px; height:24px; border-radius:6px; background:#1d4ed8; color:#fff; font-weight:800; font-size:.75rem; display:grid; place-items:center; padding:0 4px; }
+
+  /* ---- Khung minh họa 3D ---- */
+  .viz-title { color:#ffd166; font-weight:700; margin-right:auto; }
+  .viz-controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  #vizWrap { position:relative; width:100%; height:300px; border-radius:10px; overflow:hidden; border:1px solid #2d3755;
+             background:radial-gradient(circle at 50% 40%, #18213d 0%, #0b0e16 75%); }
+  #vizWrap canvas { display:block; width:100%; height:300px; }
+  #vizInfo { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:.8rem; color:#cbd5e1; margin:10px 0 6px; min-height:2.4em; line-height:1.5; }
+  #vizChips { display:flex; flex-wrap:wrap; gap:4px; min-height:24px; }
+  .viz-note { color:#94a3b8; font-size:.8rem; margin:8px 0 0; line-height:1.5; }
+  #vizNoGl { display:none; color:#fca5a5; font-size:.85rem; margin-top:8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Danh sách thuật toán sinh số · Đa đài</h1>
+  <div class="panel">
+    <div class="row">
+      <label>Thuật toán
+        <select id="algo"></select>
+      </label>
+      <label>Hạt giống (seed)
+        <input type="number" id="seed" value="1" style="width:120px">
+      </label>
+      <button class="btn-primary" id="genBtn">Sinh số cho 6 đài</button>
+    </div>
+    <p style="color:#94a3b8;font-size:.85rem;margin:6px 0 0">Chọn thuật toán và nhấn sinh. Kết quả deterministically từ seed.</p>
+  </div>
+
+  <div class="panel">
+    <div class="viz-controls">
+      <span class="viz-title">Minh họa 3D</span>
+      <label>Đài
+        <select id="vizLottery"></select>
+      </label>
+      <button id="vizPlay">▶ Chạy</button>
+      <button id="vizReset">↺ Đặt lại</button>
+    </div>
+    <div id="vizWrap"></div>
+    <div id="vizNoGl">Trình duyệt không hỗ trợ WebGL hoặc không tải được three.js. Phần danh sách số bên dưới vẫn hoạt động bình thường.</div>
+    <div id="vizInfo">Nhấn ▶ Chạy để xem từng bước sinh số, dùng đúng thuật toán và hạt giống đang chọn ở trên.</div>
+    <div id="vizChips"></div>
+    <p class="viz-note">Mỗi bước: s = (1664525·s + 1013904223) mod 2³², v = s mod max + 1. Số đã có sẽ bị bỏ qua. Với dải lớn (Max 3D, XSMN), mỗi ô 3D đại diện nhiều số. Tên thuật toán thực chất chỉ đổi hạt giống; cơ chế sinh vẫn là cùng một bộ LCG.</p>
+  </div>
+
+  <div class="out" id="out"></div>
+</div>
+<script>
+const ALGOS = [
+ 'Enneagram','LCG','Xorshift32','Markov','Cellular Automata','Neural Network','Numerology',
+ 'Cosmic Constants','Fractal','I Ching','Time Series','Bayesian','Clustering','Fourier',
+ 'Genetic Algorithm','Zodiac','Tarot','Runes','Oracle','Kabbalah','Sacred Geometry',
+ 'Hermetic','Astro Houses','Chaos','Alchemy7','Quantum','Blockchain'
+];
+const LOTTERIES = [
+ {name:'Keno', count:20, max:80, pad:2},
+ {name:'Lotto 5/35', count:5, max:35, pad:2},
+ {name:'Power 6/55', count:6, max:55, pad:2},
+ {name:'Mega 6/45', count:6, max:45, pad:2},
+ {name:'Max 3D', count:3, max:999, pad:3},
+ {name:'XSMN', count:2, max:99, pad:2}
+];
+function lcg(state){ return (state*1664525+1013904223)>>>0; }
+function seededNumbers(seed, count, max, pad){
+  let s = (seed>>>0)||1;
+  const set = new Set();
+  while(set.size < count){
+    s = lcg(s);
+    const v = (s % max) + 1;
+    set.add(String(v).padStart(pad,'0'));
+  }
+  return [...set];
+}
+function gen(){
+  const algo = document.getElementById('algo').value;
+  const seed = parseInt(document.getElementById('seed').value)||1;
+  // mix algo into seed
+  let h = seed;
+  for(let i=0;i<algo.length;i++) h = (h*31 + algo.charCodeAt(i))>>>0;
+  const out = document.getElementById('out');
+  out.innerHTML = LOTTERIES.map(L=>{
+    const nums = seededNumbers(h, L.count, L.max, L.pad);
+    return `<div class="card"><h3>${L.name}</h3><div class="nums">${nums.map(n=>`<span class="n">${n}</span>`).join('')}</div></div>`;
+  }).join('');
+}
+const algoSel = document.getElementById('algo');
+ALGOS.forEach(a=>{ const o=document.createElement('option'); o.value=a; o.textContent=a; algoSel.appendChild(o); });
+document.getElementById('genBtn').addEventListener('click', gen);
+gen();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  // ---------- DOM ----------
+  var wrap    = document.getElementById('vizWrap');
+  var infoEl  = document.getElementById('vizInfo');
+  var chipsEl = document.getElementById('vizChips');
+  var lotSel  = document.getElementById('vizLottery');
+  var playBtn = document.getElementById('vizPlay');
+  var resetBtn= document.getElementById('vizReset');
+  var noGl    = document.getElementById('vizNoGl');
+
+  LOTTERIES.forEach(function(L, i){
+    var o = document.createElement('option');
+    o.value = String(i); o.textContent = L.name; lotSel.appendChild(o);
+  });
+  lotSel.value = '1';
+
+  // ---------- Hằng số ----------
+  var FLY = 0.55;      // giây bay tới ô
+  var WAIT = 0.3;      // giây nghỉ sau mỗi bước
+  var SLOT_MAX = 80;   // tối đa 80 ô 3D để nhẹ cho máy yếu
+  var RADIUS = 4;
+
+  // ---------- Trạng thái ----------
+  var L = null, trace = [], idx = 0, got = 0, slots = 0;
+  var slotPos = [], slotState = [], flashT = [], flashDup = [], slotMeshes = [];
+  var phase = 'idle', phaseT = 0, playing = false, done = false, time = 0, visible = true;
+
+  // ---------- Three.js ----------
+  var renderer = null, scene = null, camera = null, group = null, core = null, proj = null;
+  var geoSlot = null, geoCore = null, geoProj = null;
+  var matIdle = null, matPicked = null, matHit = null, matDup = null;
+
+  // Giống hệt cách gen() trộn thuật toán vào hạt giống
+  function mixSeed(){
+    var algo = document.getElementById('algo').value;
+    var seed = parseInt(document.getElementById('seed').value, 10) || 1;
+    var h = seed;
+    for (var i = 0; i < algo.length; i++) h = (h * 31 + algo.charCodeAt(i)) >>> 0;
+    return h;
+  }
+
+  // Tái hiện đúng dãy số của seededNumbers(), kèm thông tin từng bước
+  function buildTrace(h, Lot){
+    var out = [], s = (h >>> 0) || 1, seen = {}, n = 0, guard = 0;
+    while (n < Lot.count && guard < 20000){
+      guard++;
+      s = lcg(s);
+      var v = (s % Lot.max) + 1;
+      var isNew = !seen[v];
+      if (isNew){ seen[v] = true; n++; }
+      out.push({ s: s, v: v, isNew: isNew });
+    }
+    return out;
+  }
+
+  function slotOf(v){ return Math.floor((v - 1) * slots / L.max); }
+
+  // Xếp ô theo lưới Fibonacci trên mặt cầu
+  function layoutSlots(N){
+    slotPos = [];
+    for (var k = 0; k < N; k++){
+      var y = 1 - (2 * k + 1) / N;
+      var r = Math.sqrt(Math.max(0, 1 - y * y));
+      var th = k * 2.399963;
+      slotPos.push({ x: Math.cos(th) * r * RADIUS, y: y * RADIUS, z: Math.sin(th) * r * RADIUS });
+    }
+  }
+
+  function buildScene(){
+    if (!scene) return;
+    slotMeshes.forEach(function(m){ group.remove(m); });
+    slotMeshes = [];
+    for (var k = 0; k < slots; k++){
+      var m = new THREE.Mesh(geoSlot, matIdle);
+      m.position.set(slotPos[k].x, slotPos[k].y, slotPos[k].z);
+      group.add(m);
+      slotMeshes.push(m);
+    }
+  }
+
+  function sizeRenderer(){
+    if (!renderer) return;
+    var w = wrap.clientWidth || 300, h = 300;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+
+  function initGL(){
+    if (typeof THREE === 'undefined') return false;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true });
+    } catch (e) {
+      renderer = null;
+      return false;
+    }
+    // Giới hạn pixel ratio để máy iOS đời thấp không quá tải
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    wrap.appendChild(renderer.domElement);
+
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+    camera.position.set(0, 2, 14);
+    camera.lookAt(0, 0, 0);
+
+    // Chỉ dùng Lambert + 2 đèn: rẻ hơn nhiều so với Standard/Physical
+    scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+    var dl = new THREE.DirectionalLight(0xffffff, 0.6);
+    dl.position.set(3, 5, 6);
+    scene.add(dl);
+
+    group = new THREE.Group();
+    scene.add(group);
+
+    // Hình học dùng chung, số đa giác thấp
+    geoSlot = new THREE.SphereGeometry(0.24, 10, 8);
+    geoCore = new THREE.SphereGeometry(0.9, 14, 10);
+    geoProj = new THREE.SphereGeometry(0.17, 8, 6);
+
+    matIdle   = new THREE.MeshLambertMaterial({ color: 0x33416e });
+    matPicked = new THREE.MeshLambertMaterial({ color: 0xffd166, emissive: 0x4a3300 });
+    matHit    = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x886600 });
+    matDup    = new THREE.MeshLambertMaterial({ color: 0xef4444, emissive: 0x440000 });
+    var matCore = new THREE.MeshLambertMaterial({ color: 0x1d4ed8, emissive: 0x0b1f5c });
+    var matProj = new THREE.MeshLambertMaterial({ color: 0x38bdf8, emissive: 0x0c4a6e });
+
+    core = new THREE.Mesh(geoCore, matCore);
+    group.add(core);
+    proj = new THREE.Mesh(geoProj, matProj);
+    proj.visible = false;
+    group.add(proj);
+
+    sizeRenderer();
+    return true;
+  }
+  window.addEventListener('resize', sizeRenderer);
+
+  // ---------- Điều khiển mô phỏng ----------
+  function reset(){
+    L = LOTTERIES[parseInt(lotSel.value, 10)];
+    slots = Math.min(L.max, SLOT_MAX);
+    trace = buildTrace(mixSeed(), L);
+    idx = 0; got = 0; phase = 'idle'; phaseT = 0; playing = false; done = false;
+    slotState = []; flashT = []; flashDup = [];
+    for (var k = 0; k < slots; k++){ slotState.push(false); flashT.push(0); flashDup.push(false); }
+    layoutSlots(slots);
+    buildScene();
+    if (proj) proj.visible = false;
+    chipsEl.innerHTML = '';
+    infoEl.textContent = 'Nhấn ▶ Chạy để xem từng bước sinh số cho ' + L.name + ' (theo thuật toán và hạt giống đang chọn).';
+    playBtn.textContent = '▶ Chạy';
+  }
+
+  function arrive(){
+    var st = trace[idx];
+    var s = slotOf(st.v);
+    flashT[s] = 0.45;
+    flashDup[s] = !st.isNew;
+    if (st.isNew){
+      slotState[s] = true;
+      got++;
+      var c = document.createElement('span');
+      c.className = 'n';
+      c.textContent = String(st.v).padStart(L.pad, '0');
+      chipsEl.appendChild(c);
+    }
+    infoEl.textContent = 'Bước ' + (idx + 1) + ': s = ' + st.s +
+      '  →  v = s mod ' + L.max + ' + 1 = ' + st.v +
+      '  →  ' + (st.isNew ? 'số mới, nhận ✔ (' + got + '/' + L.count + ')' : 'đã có, bỏ qua ✖');
+    idx++;
+  }
+
+  function finish(){
+    done = true;
+    playing = false;
+    playBtn.textContent = '↺ Chạy lại';
+    infoEl.textContent = 'Hoàn tất: đã đủ ' + L.count + ' số cho ' + L.name + '. Kết quả trùng với thẻ ' + L.name + ' ở bảng bên dưới.';
+  }
+
+  function update(dt){
+    time += dt;
+    for (var k = 0; k < slots; k++){
+      if (flashT[k] > 0) flashT[k] = Math.max(0, flashT[k] - dt);
+    }
+    if (playing && !done){
+      if (phase === 'idle'){
+        if (idx >= trace.length) finish();
+        else { phase = 'fly'; phaseT = 0; }
+      } else if (phase === 'fly'){
+        phaseT += dt;
+        if (phaseT >= FLY){ arrive(); phase = 'wait'; phaseT = 0; }
+      } else if (phase === 'wait'){
+        phaseT += dt;
+        if (phaseT >= WAIT) phase = 'idle';
+      }
+    }
+  }
+
+  function render(){
+    group.rotation.y = time * 0.12;
+    group.rotation.x = 0.25 + Math.sin(time * 0.3) * 0.05;
+    var pulse = 1 + 0.06 * Math.sin(time * 4);
+    core.scale.set(pulse, pulse, pulse);
+
+    for (var k = 0; k < slots; k++){
+      var m = slotMeshes[k];
+      if (flashT[k] > 0){
+        m.material = flashDup[k] ? matDup : matHit;
+        m.scale.setScalar(1 + 1.2 * flashT[k]);
+      } else {
+        m.material = slotState[k] ? matPicked : matIdle;
+        m.scale.setScalar(1);
+      }
+    }
+
+    if (phase === 'fly' && idx < trace.length){
+      var t = Math.min(1, phaseT / FLY);
+      var e = 1 - (1 - t) * (1 - t);
+      var tp = slotPos[slotOf(trace[idx].v)];
+      proj.visible = true;
+      proj.position.set(tp.x * e, tp.y * e + Math.sin(Math.PI * t) * 1.3, tp.z * e);
+    } else {
+      proj.visible = false;
+    }
+    renderer.render(scene, camera);
+  }
+
+  // Khung hình giới hạn ~30 fps; dừng khi tab ẩn hoặc khung không hiển thị
+  var acc = 0, last = 0;
+  function loop(now){
+    requestAnimationFrame(loop);
+    var raw = last ? (now - last) / 1000 : 0;
+    last = now;
+    if (!visible || document.hidden) return;
+    acc += raw;
+    if (acc < 1 / 30) return;
+    var dt = Math.min(acc, 0.1);
+    acc = 0;
+    update(dt);
+    if (renderer) render();
+  }
+
+  // ---------- Sự kiện ----------
+  playBtn.addEventListener('click', function(){
+    if (done) reset();
+    playing = !playing;
+    playBtn.textContent = playing ? '⏸ Tạm dừng' : '▶ Chạy';
+  });
+  resetBtn.addEventListener('click', reset);
+  lotSel.addEventListener('change', reset);
+  document.getElementById('algo').addEventListener('change', reset);
+  document.getElementById('seed').addEventListener('change', reset);
+
+  if ('IntersectionObserver' in window){
+    new IntersectionObserver(function(entries){
+      visible = entries[0].isIntersecting;
+    }).observe(wrap.parentNode);
+  }
+
+  // ---------- Khởi tạo ----------
+  var hasGL = initGL();
+  if (!hasGL){
+    wrap.style.display = 'none';
+    noGl.style.display = 'block';
+  }
+  reset();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
