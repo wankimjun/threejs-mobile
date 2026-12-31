@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tạo lại dãy số theo hình sin tăng trình</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #f8fafc; min-height: 100vh; padding: 20px;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 28px; }
+  h1 { font-size: 2.3rem; margin-bottom: 8px; letter-spacing: 2px; text-transform: uppercase; }
+  h1 .accent { color: #fbbf24; }
+  .subtitle { color: #94a3b8; font-size: 1.05rem; }
+
+  .card {
+    background: rgba(30, 41, 59, 0.6); border: 1px solid rgba(255,255,255,.08);
+    border-radius: 16px; padding: 24px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3); margin-bottom: 24px;
+  }
+  .panel-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; color: #fbbf24; }
+  .hint { font-size: 0.85rem; color: #94a3b8; line-height: 1.6; margin-bottom: 12px; }
+  .muted { color: #94a3b8; }
+
+  .grid-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .input-group { display: flex; flex-direction: column; gap: 6px; }
+  .input-group label { font-size: 0.85rem; color: #cbd5e1; font-weight: 600; }
+  .input-group input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.15); background: rgba(15,23,42,.6); color: #f8fafc; font-size: 1rem; }
+  .input-group input:focus { outline: none; border-color: #fbbf24; }
+
+  .params-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; align-items: end; margin-bottom: 16px; }
+  .param-group { display: flex; flex-direction: column; gap: 6px; }
+
+  .btnrow { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 16px; }
+  .btn { padding: 10px 18px; border-radius: 8px; border: none; background: #fbbf24; color: #0f172a; font-weight: 800; cursor: pointer; font-size: 0.95rem; }
+  .btn:hover { filter: brightness(1.1); }
+  .btn.secondary { background: rgba(255,255,255,.1); color: #f8fafc; border: 1px solid rgba(255,255,255,.2); }
+  .btn.secondary:hover { background: rgba(255,255,255,.15); }
+  .msg { margin-top: 10px; font-size: .9rem; min-height: 1.4em; text-align: center; }
+  .msg.ok { color: #22c55e; }
+  .msg.err { color: #f87171; }
+
+  .canvas-card { border-radius: 12px; overflow: hidden; background: rgba(15,23,42,.6); border: 1px solid rgba(255,255,255,.08); }
+  canvas { display: block; width: 100%; height: 320px; background: #0b1120; }
+
+  .result-list { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; border: 1px solid rgba(255,255,255,.08); border-radius: 10px; background: rgba(15,23,42,.4); padding: 10px; }
+  .result-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px; background: rgba(255,255,255,.04); }
+  .result-item .label { font-size: .8rem; color: #94a3b8; width: 90px; }
+  .result-item .value { font-family: 'Consolas','Courier New',monospace; font-weight: 800; letter-spacing: 2px; color: #fbbf24; }
+  .result-item .sinval { font-size: .78rem; color: #22d3ee; }
+
+  .empty { font-size: .85rem; color: #94a3b8; text-align: center; padding: 12px 0; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Tạo lại dãy số theo <span class="accent">hình sin</span> tăng trình</h1>
+    <div class="subtitle">Nhập dãy số trong 6 loại số &rarr; tái tạo theo công thức sin có biên độ tăng dần</div>
+  </header>
+
+  <div class="card">
+    <div class="panel-title">&#128194; Nhập dãy số theo 6 loại</div>
+    <p class="hint">Mỗi ô nhập các số cách nhau bởi dấu phẩy (,) hoặc dấu cách. Bỏ trống sẽ dùng giá trị mặc định.</p>
+    <div class="grid-inputs" id="inputsContainer"></div>
+  </div>
+
+  <div class="card">
+    <div class="panel-title">&#128214; Tham số hình sin</div>
+    <div class="params-row">
+      <div class="param-group input-group">
+        <label>Cơ sở (base)</label>
+        <input type="number" id="base" value="50" step="1">
+      </div>
+      <div class="param-group input-group">
+        <label>Biên độ ban đầu A0</label>
+        <input type="number" id="amp" value="30" step="1">
+      </div>
+      <div class="param-group input-group">
+        <label>Tần số ω</label>
+        <input type="number" id="omega" value="0.4" step="0.1">
+      </div>
+      <div class="param-group input-group">
+        <label>Hệ số tăng k</label>
+        <input type="number" id="growth" value="0.15" step="0.05">
+      </div>
+      <div class="param-group input-group">
+        <label>Pha φ</label>
+        <input type="number" id="phase" value="0" step="0.1">
+      </div>
+      <div class="param-group input-group">
+        <label>Làm tròn đến</label>
+        <input type="number" id="roundTo" value="0" step="1" min="0">
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn" id="btnGenerate">Tạo lại dãy số</button>
+      <button class="btn secondary" id="btnClear">Xóa trắng</button>
+      <button class="btn secondary" id="btnRandom">Ngẫu nhiên</button>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div class="card canvas-card">
+    <div class="panel-title">&#128207; Biểu đồ sin tăng trình</div>
+    <canvas id="chart"></canvas>
+  </div>
+
+  <div class="card">
+    <div class="panel-title">&#128204; Dãy số đã tái tạo</div>
+    <div class="result-list" id="resultList">
+      <div class="empty">Chưa có dãy số. Nhập số và nhấn "Tạo lại dãy số".</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const GAME_RULES = {
+    lotto535:  { label: 'lotto535 (Lotto 5/35)',  min: 1,  max: 35, count: 5,  digits: false, special: { min: 1, max: 12 } },
+    max3d:     { label: 'max3d (Max 3D)',         min: 0,  max: 9,  count: 6,  digits: true  },
+    mega645:   { label: 'mega645 (Mega 6/45)',    min: 1,  max: 45, count: 6,  digits: false },
+    power655:  { label: 'power655 (Power 6/55)',  min: 1,  max: 55, count: 6,  digits: false, special: { min: 1, max: 55 } },
+    keno:      { label: 'keno (Keno)',            min: 1,  max: 80, count: null, minCount: 2, maxCount: 10, digits: false },
+    xsmn:      { label: 'xsmn (XSMN)',            min: 0,  max: 9,  count: 6,  digits: true  }
+  };
+  const typeOrder = ['lotto535','max3d','mega645','power655','keno','xsmn'];
+  const typeLabels = typeOrder.map(k => GAME_RULES[k].label);
+
+  function buildInputs(){
+    const container = document.getElementById('inputsContainer');
+    container.innerHTML = '';
+    typeOrder.forEach((key, i)=>{
+      const rules = GAME_RULES[key];
+      let hint = 'số cách nhau bởi dấu phẩy/cách';
+      if (rules.digits){
+        hint = rules.count + ' chữ số 0–9';
+      } else if (rules.count){
+        hint = rules.count + ' số trong [' + rules.min + '–' + rules.max + ']';
+        if (rules.special){
+          hint += ' (+ 1 số đặc biệt [' + rules.special.min + '–' + rules.special.max + '])';
+        }
+      } else if (rules.minCount){
+        hint = rules.minCount + '–' + rules.maxCount + ' số trong [' + rules.min + '–' + rules.max + ']';
+      }
+      const group = document.createElement('div');
+      group.className = 'input-group';
+      const lab = document.createElement('label');
+      lab.textContent = rules.label + '  (' + hint + ')';
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.id = 'type' + (i+1);
+      input.dataset.game = key;
+      input.placeholder = 'vd: ' + (rules.digits ? '1,2,3,4,5,6' : '12, 34, 56');
+      group.appendChild(lab);
+      group.appendChild(input);
+      container.appendChild(group);
+    });
+  }
+
+  function parseNumbers(raw, rules){
+    const errors = [];
+    const warnings = [];
+    if (!raw || raw.trim() === '') return { nums: [], errors, warnings };
+    const parts = raw.split(/[,\s]+/).filter(s => s !== '');
+    const nums = [];
+    for (const p of parts){
+      const n = Number(p);
+      if (!Number.isFinite(n)){
+        errors.push('Giá trị không hợp lệ: "' + p + '"');
+        continue;
+      }
+      if (rules.digits){
+        if (!Number.isInteger(n) || n < rules.min || n > rules.max){
+          errors.push('Chữ số phải là số nguyên trong [' + rules.min + '–' + rules.max + ']: "' + p + '"');
+          continue;
+        }
+      } else {
+        if (!Number.isInteger(n) || n < rules.min || n > rules.max){
+          errors.push('Số phải là số nguyên trong [' + rules.min + '–' + rules.max + ']: "' + p + '"');
+          continue;
+        }
+      }
+      nums.push(n);
+    }
+    // Kiểm tra số lượng
+    if (rules.count){
+      if (nums.length !== rules.count){
+        warnings.push('Số lượng: mong đợi ' + rules.count + ' số, nhập ' + nums.length + ' số');
+      }
+    } else if (rules.minCount){
+      if (nums.length < rules.minCount || nums.length > rules.maxCount){
+        errors.push('Số lượng phải trong [' + rules.minCount + '–' + rules.maxCount + '], nhập ' + nums.length + ' số');
+      }
+    }
+    return { nums, errors, warnings };
+  }
+
+  function getAllInputs(){
+    const entries = []; // { game, nums[] }
+    const errors = [];
+    const warnings = [];
+    typeOrder.forEach((key, i)=>{
+      const el = document.getElementById('type' + (i+1));
+      const rules = GAME_RULES[key];
+      const parsed = parseNumbers(el.value, rules);
+      parsed.errors.forEach(e=>errors.push(rules.label + ': ' + e));
+      parsed.warnings.forEach(w=>warnings.push(rules.label + ': ' + w));
+      if (parsed.nums.length){
+        entries.push({ game: key, nums: parsed.nums });
+      }
+    });
+    return { entries, errors, warnings };
+  }
+
+  function getParams(){
+    return {
+      base: Number(document.getElementById('base').value) || 0,
+      amp: Number(document.getElementById('amp').value) || 0,
+      omega: Number(document.getElementById('omega').value) || 0,
+      growth: Number(document.getElementById('growth').value) || 0,
+      phase: Number(document.getElementById('phase').value) || 0,
+      roundTo: Number(document.getElementById('roundTo').value) || 0
+    };
+  }
+
+  function regenerateSequence(entries, params){
+    const result = [];
+    let i = 0;
+    entries.forEach(entry=>{
+      const rules = GAME_RULES[entry.game];
+      entry.nums.forEach(base=>{
+        const A = params.amp * (1 + params.growth * i);
+        const sinVal = Math.sin(params.omega * i + params.phase);
+        let val = params.base + A * sinVal;
+        val = roundValue(val, params.roundTo);
+        // Clamp vào khoảng hợp lệ của từng loại
+        if (rules.digits){
+          val = Math.min(Math.max(Math.round(val), rules.min), rules.max);
+        } else {
+          val = Math.min(Math.max(val, rules.min), rules.max);
+        }
+        result.push({
+          index: i,
+          game: entry.game,
+          gameLabel: rules.label,
+          base: base,
+          sin: sinVal,
+          amplitude: A,
+          value: val
+        });
+        i++;
+      });
+    });
+    return result;
+  }
+
+  function roundValue(val, digits){
+    const factor = Math.pow(10, digits);
+    return Math.round(val * factor) / factor;
+  }
+
+  function drawChart(results, params){
+    const canvas = document.getElementById('chart');
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const width = rect.width || 700;
+    const height = 320;
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    ctx.scale(dpr, dpr);
+    canvas.style.width = width + 'px';
+    canvas.style.height = height + 'px';
+
+    ctx.clearRect(0, 0, width, height);
+
+    const pad = 40;
+    const plotW = width - pad * 2;
+    const plotH = height - pad * 2;
+
+    if (results.length === 0){
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '14px Segoe UI';
+      ctx.textAlign = 'center';
+      ctx.fillText('Không có dữ liệu để vẽ', width/2, height/2);
+      return;
+    }
+
+    const values = results.map(r => r.value);
+    const minV = Math.min(...values);
+    const maxV = Math.max(...values);
+    const range = maxV === minV ? 1 : (maxV - minV);
+    const padRange = range * 0.15;
+    const yMin = minV - padRange;
+    const yMax = maxV + padRange;
+
+    // Trục Y
+    ctx.strokeStyle = 'rgba(255,255,255,.12)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad, pad);
+    ctx.lineTo(pad, height - pad);
+    ctx.lineTo(width - pad, height - pad);
+    ctx.stroke();
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '11px Segoe UI';
+    ctx.textAlign = 'right';
+    ctx.fillText(maxV.toFixed(params.roundTo), pad - 8, pad + 4);
+    ctx.fillText(minV.toFixed(params.roundTo), pad - 8, height - pad - 4);
+
+    // Đường sin (các điểm tái tạo)
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    results.forEach((r, i)=>{
+      const x = pad + (i / Math.max(results.length - 1, 1)) * plotW;
+      const y = height - pad - ((r.value - yMin) / (yMax - yMin)) * plotH;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    // Điểm đánh dấu từng số
+    results.forEach((r, i)=>{
+      const x = pad + (i / Math.max(results.length - 1, 1)) * plotW;
+      const y = height - pad - ((r.value - yMin) / (yMax - yMin)) * plotH;
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    });
+
+    // Nhãn chỉ số dưới trục X
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '11px Segoe UI';
+    ctx.textAlign = 'center';
+    const step = Math.max(1, Math.floor(results.length / 6));
+    for (let i = 0; i < results.length; i += step){
+      const x = pad + (i / Math.max(results.length - 1, 1)) * plotW;
+      ctx.fillText(i + 1, x, height - pad + 16);
+    }
+    ctx.fillText('chỉ số i', width/2, height - 6);
+  }
+
+  function renderResults(results){
+    const list = document.getElementById('resultList');
+    list.innerHTML = '';
+    if (results.length === 0){
+      list.innerHTML = '<div class="empty">Chưa có dãy số. Nhập số và nhấn "Tạo lại dãy số".</div>';
+      return;
+    }
+    results.forEach(r=>{
+      const item = document.createElement('div');
+      item.className = 'result-item';
+      item.innerHTML = `
+        <div class="label">${r.gameLabel}</div>
+        <div>
+          <div class="value">${r.value}</div>
+          <div class="sinval">sin=${r.sin.toFixed(3)} &bull; A=${r.amplitude.toFixed(2)} &bull; gốc=${r.base}</div>
+        </div>
+      `;
+      list.appendChild(item);
+    });
+  }
+
+  function showMsg(text, type){
+    const el = document.getElementById('msg');
+    el.textContent = text;
+    el.className = 'msg ' + (type || 'ok');
+  }
+
+  function handleGenerate(){
+    const { entries, errors, warnings } = getAllInputs();
+    if (errors.length > 0){
+      showMsg(errors.join(' '), 'err');
+      return;
+    }
+    if (entries.length === 0){
+      showMsg('Vui lòng nhập ít nhất một số vào một ô loại.', 'err');
+      return;
+    }
+
+    const params = getParams();
+    const results = regenerateSequence(entries, params);
+    drawChart(results, params);
+    renderResults(results);
+    let msg = 'Đã tạo lại ' + results.length + ' số theo hình sin tăng trình.';
+    if (warnings.length > 0){
+      msg += ' | Cảnh báo: ' + warnings.join('; ');
+    }
+    showMsg(msg, 'ok');
+  }
+
+  function handleClear(){
+    typeOrder.forEach((key, i)=>{
+      document.getElementById('type' + (i+1)).value = '';
+    });
+    document.getElementById('resultList').innerHTML = '<div class="empty">Chưa có dãy số. Nhập số và nhấn "Tạo lại dãy số".</div>';
+    document.getElementById('msg').textContent = '';
+    const canvas = document.getElementById('chart');
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    const width = canvas.parentElement.getBoundingClientRect().width || 700;
+    canvas.width = width * dpr;
+    canvas.height = 320 * dpr;
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, width, 320);
+  }
+
+  function handleRandom(){
+    typeOrder.forEach((key, i)=>{
+      const rules = GAME_RULES[key];
+      const el = document.getElementById('type' + (i+1));
+      const nums = [];
+      if (rules.digits){
+        for (let j = 0; j < rules.count; j++){
+          nums.push(Math.floor(Math.random() * (rules.max - rules.min + 1)) + rules.min);
+        }
+      } else if (rules.count){
+        for (let j = 0; j < rules.count; j++){
+          nums.push(Math.floor(Math.random() * (rules.max - rules.min + 1)) + rules.min);
+        }
+        if (rules.special){
+          nums.push(Math.floor(Math.random() * (rules.special.max - rules.special.min + 1)) + rules.special.min);
+        }
+      } else if (rules.minCount){
+        const count = rules.minCount + Math.floor(Math.random() * (rules.maxCount - rules.minCount + 1));
+        for (let j = 0; j < count; j++){
+          nums.push(Math.floor(Math.random() * (rules.max - rules.min + 1)) + rules.min);
+        }
+      }
+      el.value = nums.join(', ');
+    });
+    showMsg('Đã tạo số ngẫu nhiên theo quy định từng loại.', 'ok');
+  }
+
+  document.getElementById('btnGenerate').addEventListener('click', handleGenerate);
+  document.getElementById('btnClear').addEventListener('click', handleClear);
+  document.getElementById('btnRandom').addEventListener('click', handleRandom);
+
+  window.addEventListener('resize', ()=>{
+    const { entries } = getAllInputs();
+    const params = getParams();
+    if (entries.length > 0){
+      const results = regenerateSequence(entries, params);
+      drawChart(results, params);
+    }
+  });
+
+  buildInputs();
+})();
+</script>
+</body>
+</html>
